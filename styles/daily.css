@@ -1,0 +1,218 @@
+/* The Daily Extra: shared styles for the daily puzzles. Same graph paper and type as Extra Credit Games, quieter. */
+:root {
+  color-scheme: light dark;
+  --paper: #ffffff; --grid: #edf1f5; --ink: #111111; --muted: #3c434b; --soft: #5b636c;
+  --tile: #ffffff; --line: #111111; --accent: #e05a2b; --accent-text: #b23a0c;
+  --navy: #0b2f4a; --star: #f3c845; --ok: #1d6b3a; --ok-bg: #e5f3ea; --warn: #8a3b12; --warn-bg: #fbe9df;
+  --sel: #0b2f4a; --hl: #fff3c4; --hl-strong: #f3c845; --given: #e9edf1;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #15181b; --grid: #22272c; --ink: #f1f1f1; --muted: #c9ced4; --soft: #a9b0b8;
+          --tile: #1d2125; --line: #f1f1f1; --accent: #ff7a45; --accent-text: #ff7a45;
+          --navy: #9ccbef; --star: #f3c845; --ok: #8fd6a8; --ok-bg: #173323; --warn: #ffb08a; --warn-bg: #3a2216;
+          --sel: #9ccbef; --hl: #3b3417; --hl-strong: #8a7420; --given: #2a3036; }
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; color: var(--ink); line-height: 1.5;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 12px; top: 12px; background: var(--tile); padding: 6px 10px; border: 2px solid var(--line); z-index: 5; }
+
+.top { max-width: 680px; margin: 0 auto; padding: 22px 20px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.brand { font-weight: 900; letter-spacing: -.03em; font-size: 1.15rem; text-decoration: none; }
+.brand sup { color: var(--accent-text); font-size: .6em; font-weight: 800; margin-left: .05em; }
+.collection { font-weight: 700; text-decoration: none; color: var(--muted); }
+.collection:hover, .brand:hover { color: var(--accent-text); }
+.date { margin: 0 0 0 auto; color: var(--soft); font-size: .92rem; font-weight: 600; }
+/* One header line on every page, whatever the font: the puzzle number gives way before anything wraps. */
+.top { flex-wrap: nowrap; }
+.brand { white-space: nowrap; }
+.date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.note { max-width: 680px; margin: 10px auto 0; padding: 8px 12px; border: 2px solid var(--line); background: var(--tile); font-size: .92rem; }
+.note[hidden] { display: none; }
+
+main { max-width: 680px; margin: 0 auto; padding: 18px 20px 28px; }
+h1 { margin: 6px 0 2px; font-size: clamp(2rem, 7vw, 2.6rem); font-weight: 900; letter-spacing: -.04em; line-height: 1.05; }
+.kicker { margin: 0 0 18px; color: var(--muted); }
+h2 { font-size: .8rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin: 28px 0 8px; }
+.loading, .missing { color: var(--muted); }
+
+button { font: inherit; color: var(--ink); background: var(--tile); border: 2px solid var(--line); padding: 8px 14px; min-height: 44px; font-weight: 700; cursor: pointer; }
+button:hover:not(:disabled) { box-shadow: 3px 3px 0 var(--line); transform: translate(-1px, -1px); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--ink); color: var(--paper); }
+button.quiet { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { button:hover:not(:disabled) { transform: none; } }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.quiet-link { font-weight: 700; text-decoration: none; border-bottom: 2.5px solid var(--accent); }
+.quiet-link:hover { color: var(--accent-text); }
+.status { min-height: 1.5em; margin: 8px 0; font-weight: 600; }
+.status.good { color: var(--ok); }
+.panel { background: var(--tile); border: 2px solid var(--line); padding: 14px 16px; margin: 12px 0; }
+.panel p { margin: 0 0 8px; }
+.panel p:last-child { margin-bottom: 0; }
+.label { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); display: block; margin-bottom: 2px; }
+details.rules { margin: 10px 0; }
+details.rules summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+
+/* closing */
+.closing { margin-top: 26px; border-top: 2.5px solid var(--line); padding-top: 8px; }
+.closing h2 { text-transform: none; letter-spacing: -.01em; font-size: 1.3rem; margin: 14px 0 4px; }
+.closing-line { margin: 0 0 2px; color: var(--muted); }
+.closing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 14px; }
+.next { display: flex; align-items: center; gap: 14px; margin: 18px 0 0; padding: 12px 16px; background: var(--tile); border: 2px solid var(--line); max-width: 30rem; }
+.next p { margin: 0; }
+.next .label { margin: 0; }
+.next-when { font-size: 1.2rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+.next-how { color: var(--muted); font-size: .92rem; }
+/* a small midnight: navy sky, yellow crescent (decorative) */
+.moon { flex: none; position: relative; width: 46px; height: 46px; border-radius: 50%; background: #0b2f4a; overflow: hidden; }
+.moon::before, .moon::after { content: ''; position: absolute; border-radius: 50%; }
+.moon::before { width: 24px; height: 24px; left: 10px; top: 11px; background: #f3c845; }
+.moon::after { width: 22px; height: 22px; left: 17px; top: 6px; background: #0b2f4a; }
+@media (prefers-color-scheme: dark) { .moon { box-shadow: 0 0 0 2px #2c4a63; } }
+.share-status { min-height: 1.5em; color: var(--soft); font-size: .92rem; }
+
+footer.foot { max-width: 680px; margin: 0 auto; padding: 8px 20px 34px; font-size: .85rem; color: var(--soft); }
+footer.foot p { margin: 0 0 6px; }
+footer.foot a { color: var(--soft); }
+.plus { color: var(--accent-text); font-weight: 800; }
+
+/* ---------- By Definition ---------- */
+.definition { font-size: 1.25rem; line-height: 1.4; font-weight: 600; margin: 4px 0 0; }
+.slots, .bank { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.slot, .letter { width: 44px; height: 52px; padding: 0; font-size: 1.45rem; font-weight: 800; text-transform: uppercase; display: inline-flex; align-items: center; justify-content: center; }
+.slot { border-style: dashed; background: transparent; }
+.slot.filled { border-style: solid; background: var(--tile); }
+.slot.locked { background: var(--given); border-style: solid; cursor: default; }
+.slot.locked::after { content: ''; position: absolute; }
+.slot.picked { outline: 3px solid var(--sel); outline-offset: 1px; }
+.letter { background: var(--tile); }
+.bank:empty::before { content: 'All letters placed.'; color: var(--soft); font-size: .92rem; align-self: center; min-height: 52px; display: flex; align-items: center; }
+.clues { margin: 0; padding-left: 1.2em; }
+.clues li { margin: 4px 0; }
+.confirm { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.example { margin: 0 0 14px; padding: 10px 14px; }
+.example p { margin: 0 0 4px; }
+.example ol { margin: 0 0 4px; padding-left: 1.3em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.example-note { color: var(--muted); font-size: .92rem; }
+.giveup { border-color: var(--warn); background: var(--warn-bg); }
+.giveup p { font-weight: 600; }
+@media (max-width: 420px) { .slot, .letter { width: 38px; height: 46px; font-size: 1.25rem; } .slots, .bank { gap: 5px; } }
+
+.card { background: var(--tile); border: 2.5px solid var(--line); padding: 18px 20px; margin-top: 18px; }
+.card h2 { text-transform: none; letter-spacing: -.03em; font-size: 2rem; margin: 0; font-weight: 900; }
+.card .pos { font-style: italic; color: var(--muted); margin: 0 0 6px; }
+.card .say { margin: 0 0 12px; color: var(--muted); }
+.card .say button { min-height: 36px; padding: 2px 10px; margin-left: 8px; font-size: .85rem; }
+.card .def { font-size: 1.12rem; font-weight: 600; margin: 0 0 10px; }
+.card blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid var(--accent); color: var(--muted); }
+.card dl { margin: 12px 0 0; }
+.card dt { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); margin-top: 10px; }
+.card dd { margin: 2px 0 0; }
+.card .extra { margin-top: 14px; padding-top: 10px; border-top: 2px dashed var(--line); }
+.card .finish { margin: 0 0 6px; font-size: .9rem; color: var(--soft); }
+
+/* ---------- Daily Logic ---------- */
+.sudoku { display: grid; grid-template-columns: repeat(6, var(--c)); --c: min(13vw, 58px); border: 3px solid var(--line); width: max-content; margin: 14px 0; background: var(--line); gap: 1px; }
+.cell { width: var(--c); height: var(--c); min-height: 0; padding: 0; border: 0; background: var(--tile); font-size: calc(var(--c) * .5); font-weight: 700; position: relative; display: flex; align-items: center; justify-content: center; }
+.cell:hover:not(:disabled) { box-shadow: none; transform: none; }
+.cell.given { background: var(--given); font-weight: 900; }
+.cell.rb { border-right: 3px solid var(--line); } .cell.bb { border-bottom: 3px solid var(--line); }
+.cell.sel { outline: 3px solid var(--sel); outline-offset: -3px; z-index: 1; }
+.cell.peer { background: color-mix(in srgb, var(--hl) 55%, var(--tile)); }
+.cell.given.peer { background: color-mix(in srgb, var(--hl) 55%, var(--given)); }
+.cell.hint { background: var(--hl); }
+.cell.hint-main { background: var(--hl-strong); }
+.cell.conflict { color: var(--warn); text-decoration: underline wavy; text-decoration-thickness: 2px; }
+.cell .notes { position: absolute; inset: 2px; display: grid; grid-template-columns: repeat(3, 1fr); font-size: calc(var(--c) * .2); font-weight: 600; color: var(--muted); line-height: 1; }
+.cell .notes span { display: flex; align-items: center; justify-content: center; }
+.pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 360px; }
+.pad button { font-size: 1.2rem; padding: 6px 0; }
+.toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+/* Daily Logic's "Play with" switch. Both halves keep one width and weight, so switching never moves anything. */
+.modes { display: flex; align-items: center; gap: 10px; margin: -6px 0 16px; }
+.mode-label { font-weight: 700; }
+.seg { display: inline-flex; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; width: 6.5rem; padding: 0; }
+.seg button:hover:not(:disabled) { box-shadow: none; transform: none; text-decoration: underline; }
+.seg button:focus-visible { outline-offset: -6px; } /* inside the rounded box, which clips anything outside it */
+.logic .kicker { display: grid; }
+.logic .kicker > span { grid-area: 1 / 1; }
+.logic .kicker > .kicker-alt { visibility: hidden; }
+.seg button[aria-pressed="true"] { background: var(--sel); color: var(--paper); }
+.hintbox { border-left: 4px solid var(--star); }
+
+/* ---------- Make It Count ---------- */
+.target { font-size: 1rem; margin: 4px 0 6px; color: var(--muted); }
+.target strong { display: inline-block; font-size: 2.6rem; color: var(--ink); line-height: 1; margin-left: 6px; font-weight: 900; }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.num { min-width: 64px; height: 64px; font-size: 1.6rem; font-weight: 900; }
+.num[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.num.hint { box-shadow: 0 0 0 4px var(--star); }
+.ops { display: flex; gap: 8px; margin: 8px 0; }
+.op { width: 56px; height: 52px; font-size: 1.5rem; padding: 0; }
+.op[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.working { min-height: 1.6em; font-size: 1.1rem; font-weight: 700; margin: 6px 0; }
+.history { margin: 6px 0; padding-left: 1.2em; color: var(--muted); }
+.expr { font-size: 1.4rem; font-weight: 800; margin: 6px 0; }
+
+.ec-badge { width: 20px; height: 20px; vertical-align: -5px; margin-right: 5px; }
+
+/* Make It Count: the two goals */
+.goals { list-style: none; margin: -10px 0 16px; padding: 0; }
+.goals li { margin: 2px 0; font-weight: 600; }
+.goals li::before { content: "○ " / ""; color: var(--soft); }
+.goals li.met::before { content: "✓ " / ""; color: inherit; }
+.goals .tick { margin-left: 6px; font-size: .85rem; font-weight: 800; }
+.card .goals { margin: 10px 0 6px; }
+
+/* "How to play": open near the top the first time this device plays a puzzle */
+.rules.first-time { margin: 0 0 16px; }
+
+/* ---------------- Same Difference ---------------- */
+/* Compact top so the title, today's word, the grid, and the buttons fit on a phone without scrolling. */
+body.links .top { padding-top: 14px; padding-left: 17px; padding-right: 17px; }
+body.links main { padding: 4px 17px 24px; }
+body.links h1 { font-size: 1.5rem; margin: 0 0 2px; letter-spacing: -.02em; }
+body.links .kicker { margin: 0 0 4px; }
+.today { display: flex; flex-direction: column; align-items: center; margin: 0 0 4px; }
+.today-label { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+.today-word { font-size: 1.75rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; }
+.today-rule { width: 40px; height: 3px; margin-top: 3px; border-radius: 2px; background: var(--accent); }
+.linkish { border: 0; background: none; min-height: 24px; padding: 0 6px; margin-top: 2px; font-size: .9rem; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.linkish:hover:not(:disabled) { box-shadow: none; transform: none; color: var(--accent-text); }
+.meaning { margin: 2px 0 0; max-width: 34ch; text-align: center; }
+.meaning a { font-weight: 600; color: var(--accent-text); }
+.lgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; max-width: 360px; margin: 0 auto; }
+.tile { aspect-ratio: 1; min-height: 0; padding: 0 2px; border: 2px solid var(--line); border-radius: 12px; background: var(--tile); color: var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .82rem; font-weight: 700; letter-spacing: -.01em;
+  text-decoration: none; overflow: hidden; position: relative; }
+.tile.mid { font-size: .74rem; }
+.tile.long { font-size: .66rem; }
+.tile:hover:not(:disabled) { box-shadow: none; transform: none; }
+.tile.sel { background: var(--sel); border-color: var(--sel); color: var(--paper); }
+.tile.shown { border-style: dashed; border-width: 3px; border-color: var(--accent); }
+.tile.found { color: #111111; }
+.tile.found:disabled { opacity: 1; cursor: default; }
+.tile.found.synonyms { background: #cdeee2; border-color: #1f7a70; }
+.tile.found.antonyms { background: #f2a98a; border-color: #a8401a; }
+.tile.look { text-decoration: underline; text-underline-offset: 3px; }
+.set-tag { position: absolute; bottom: 3px; font-size: .55rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+body.links .status { margin: 8px 0 0; }
+body.links .row { margin: 8px 0; }
+.wordlist h3 { margin: 16px 0 6px; font-size: 1rem; }
+.wordlist ul { margin: 0; padding-left: 1.1em; }
+.wordlist li { margin: 2px 0; }
+.wordlist li a { font-weight: 700; color: var(--accent-text); }
+.wl-note { margin: 14px 0 0; color: var(--muted); font-size: .9rem; }

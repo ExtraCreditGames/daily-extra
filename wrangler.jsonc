@@ -1,0 +1,14 @@
+// Cloudflare config for dailyextra.fun — a Worker that only serves the static files in ./public.
+// Deployed automatically, built with the real puzzles (the public repo has only the sample puzzles).
+// By hand: build first (npm run build writes ./public), then deploy from this folder: npx wrangler deploy
+// extracredit.games/daily/* forwards here (see ../extracredit/public/_redirects).
+{
+  "name": "dailyextra",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "dailyextra.fun", "custom_domain": true },
+    { "pattern": "www.dailyextra.fun", "custom_domain": true }
+  ]
+}

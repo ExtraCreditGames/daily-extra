@@ -1,0 +1,28 @@
+{
+  "name": "a-little-extra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Daily Extra: small daily puzzles (By Definition, Daily Logic, Make It Count). Part of Extra Credit.",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "scripts": {
+    "test": "TZ=America/Los_Angeles node --test 'tests/unit/*.test.js'",
+    "validate": "node scripts/validate.js",
+    "report": "node scripts/validate.js --report",
+    "build": "node scripts/build.js",
+    "e2e": "playwright test",
+    "preview": "node scripts/build.js && echo \"Open http://127.0.0.1:8776/\" && python3 -m http.server 8776 --bind 127.0.0.1 --directory preview",
+    "check": "npm test && npm run build && npm run e2e"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.65.0"
+  },
+  "overrides": {
+    "playwright-core": "1.65.0",
+    "playwright": "1.65.0"
+  }
+}

@@ -1,0 +1,466 @@
+{
+  "type": "logic",
+  "schemaVersion": 1,
+  "generatorVersion": 1,
+  "puzzles": [
+    {
+      "id": "logic-2026-12-05",
+      "type": "logic",
+      "publicationDate": "2026-12-05",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 3231585683,
+      "difficulty": "tricky",
+      "givens": [6, 0, 3, 0, 0, 1, 0, 0, 5, 3, 0, 0, 5, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 2, 0, 4, 0],
+      "solution": [6, 2, 3, 4, 5, 1, 4, 1, 5, 3, 2, 6, 5, 4, 1, 6, 3, 2, 2, 3, 6, 5, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 2, 1, 4, 5],
+      "clueCount": 12,
+      "techniques": [
+        "naked-single",
+        "hidden-single",
+        "pointing"
+      ],
+      "insight": "Today's puzzle needed a pointing step: in column 4 the 6 could only go in the middle-right region, so the rest of that region couldn't be 6."
+    },
+    {
+      "id": "logic-2026-12-06",
+      "type": "logic",
+      "publicationDate": "2026-12-06",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 1070207516,
+      "difficulty": "tricky",
+      "givens": [0, 5, 0, 0, 0, 0, 0, 4, 2, 0, 0, 0, 0, 0, 0, 6, 1, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 3, 0, 0, 3, 0, 0, 1, 0, 0],
+      "solution": [6, 5, 3, 2, 4, 1, 1, 4, 2, 5, 6, 3, 2, 3, 4, 6, 1, 5, 5, 6, 1, 4, 3, 2, 4, 1, 5, 3, 2, 6, 3, 2, 6, 1, 5, 4],
+      "clueCount": 10,
+      "techniques": [
+        "naked-single",
+        "hidden-single",
+        "pointing"
+      ],
+      "insight": "Today's puzzle needed a pointing step: in the top-left region the 6 could only go in column 1, so the rest of column 1 couldn't be 6."
+    },
+    {
+      "id": "logic-2026-12-07",
+      "type": "logic",
+      "publicationDate": "2026-12-07",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 4205405420,
+      "difficulty": "gentle",
+      "givens": [3, 0, 0, 6, 0, 0, 6, 4, 2, 3, 0, 0, 0, 0, 4, 0, 0, 3, 0, 3, 0, 1, 0, 2, 0, 1, 0, 2, 0, 6, 0, 0, 0, 0, 5, 0],
+      "solution": [3, 5, 1, 6, 2, 4, 6, 4, 2, 3, 1, 5, 1, 2, 4, 5, 6, 3, 5, 3, 6, 1, 4, 2, 4, 1, 5, 2, 3, 6, 2, 6, 3, 4, 5, 1],
+      "clueCount": 15,
+      "techniques": [
+        "naked-single"
+      ],
+      "insight": "Every square today was a naked single, where only one number fits, starting with row 1, column 2."
+    },
+    {
+      "id": "logic-2026-12-08",
+      "type": "logic",
+      "publicationDate": "2026-12-08",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 112542477,
+      "difficulty": "gentle",
+      "givens": [0, 0, 0, 0, 0, 1, 0, 6, 1, 3, 2, 4, 0, 4, 0, 0, 0, 0, 0, 0, 2, 0, 4, 0, 3, 5, 0, 4, 1, 0, 0, 0, 0, 0, 6, 3],
+      "solution": [4, 2, 3, 6, 5, 1, 5, 6, 1, 3, 2, 4, 1, 4, 5, 2, 3, 6, 6, 3, 2, 1, 4, 5, 3, 5, 6, 4, 1, 2, 2, 1, 4, 5, 6, 3],
+      "clueCount": 15,
+      "techniques": [
+        "naked-single"
+      ],
+      "insight": "Every square today was a naked single, where only one number fits, starting with row 1, column 5."
+    },
+    {
+      "id": "logic-2026-12-09",
+      "type": "logic",
+      "publicationDate": "2026-12-09",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 485562540,
+      "difficulty": "steady",
+      "givens": [0, 0, 0, 5, 0, 0, 0, 4, 0, 0, 0, 6, 0, 0, 2, 0, 0, 0, 6, 3, 0, 0, 5, 0, 2, 0, 5, 0, 6, 0, 4, 0, 3, 0, 0, 0],
+      "solution": [3, 2, 6, 5, 4, 1, 5, 4, 1, 3, 2, 6, 1, 5, 2, 6, 3, 4, 6, 3, 4, 1, 5, 2, 2, 1, 5, 4, 6, 3, 4, 6, 3, 2, 1, 5],
+      "clueCount": 12,
+      "techniques": [
+        "naked-single",
+        "hidden-single"
+      ],
+      "insight": "Today's puzzle needed a hidden single: the 6 had only one possible place in the middle-right region."
+    },
+    {
+      "id": "logic-2026-12-10",
+      "type": "logic",
+      "publicationDate": "2026-12-10",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 1617761144,
+      "difficulty": "steady",
+      "givens": [2, 0, 0, 0, 0, 0, 0, 0, 0, 6, 1, 2, 4, 0, 0, 0, 0, 6, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 6, 5, 6, 0, 0, 1, 0, 0],
+      "solution": [2, 6, 1, 5, 4, 3, 3, 5, 4, 6, 1, 2, 4, 1, 3, 2, 5, 6, 5, 2, 6, 4, 3, 1, 1, 4, 2, 3, 6, 5, 6, 3, 5, 1, 2, 4],
+      "clueCount": 12,
+      "techniques": [
+        "naked-single",
+        "hidden-single"
+      ],
+      "insight": "Today's puzzle needed a hidden single: the 1 had only one possible place in the middle-right region."
+    },
+    {
+      "id": "logic-2026-12-11",
+      "type": "logic",
+      "publicationDate": "2026-12-11",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 3428897857,
+      "difficulty": "steady",
+      "givens": [4, 5, 3, 0, 2, 0, 0, 6, 0, 5, 0, 0, 0, 2, 6, 0, 0, 0, 0, 0, 0, 0, 6, 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0],
+      "solution": [4, 5, 3, 6, 2, 1, 2, 6, 1, 5, 4, 3, 1, 2, 6, 3, 5, 4, 5, 3, 4, 1, 6, 2, 3, 4, 5, 2, 1, 6, 6, 1, 2, 4, 3, 5],
+      "clueCount": 12,
+      "techniques": [
+        "naked-single",
+        "hidden-single"
+      ],
+      "insight": "Today's puzzle needed a hidden single: the 3 had only one possible place in the top-right region."
+    },
+    {
+      "id": "logic-2026-12-12",
+      "type": "logic",
+      "publicationDate": "2026-12-12",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 2070818300,
+      "difficulty": "tricky",
+      "givens": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 4, 0, 0, 3, 0, 0, 0, 0, 5, 0, 0, 3, 0, 0, 6, 0, 0, 1, 0, 1, 4, 0, 3, 0, 0],
+      "solution": [4, 2, 6, 1, 5, 3, 5, 3, 1, 2, 6, 4, 6, 1, 3, 5, 4, 2, 2, 5, 4, 6, 3, 1, 3, 6, 2, 4, 1, 5, 1, 4, 5, 3, 2, 6],
+      "clueCount": 10,
+      "techniques": [
+        "naked-single",
+        "hidden-single",
+        "pointing"
+      ],
+      "insight": "Today's puzzle needed a pointing step: in the top-right region the 1 could only go in column 4, so the rest of column 4 couldn't be 1."
+    },
+    {
+      "id": "logic-2026-12-13",
+      "type": "logic",
+      "publicationDate": "2026-12-13",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 3140390977,
+      "difficulty": "tricky",
+      "givens": [0, 1, 0, 2, 5, 0, 5, 0, 2, 0, 0, 1, 0, 0, 5, 0, 0, 2, 0, 4, 0, 1, 0, 0, 0, 0, 1, 0, 0, 6, 0, 0, 0, 0, 0, 0],
+      "solution": [6, 1, 4, 2, 5, 3, 5, 3, 2, 6, 4, 1, 1, 6, 5, 4, 3, 2, 2, 4, 3, 1, 6, 5, 4, 5, 1, 3, 2, 6, 3, 2, 6, 5, 1, 4],
+      "clueCount": 12,
+      "techniques": [
+        "naked-single",
+        "hidden-single",
+        "pointing"
+      ],
+      "insight": "Today's puzzle needed a pointing step: in the top-left region the 4 could only go in row 1, so the rest of row 1 couldn't be 4."
+    },
+    {
+      "id": "logic-2026-12-14",
+      "type": "logic",
+      "publicationDate": "2026-12-14",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 2897032698,
+      "difficulty": "gentle",
+      "givens": [6, 0, 0, 0, 0, 1, 0, 0, 0, 4, 3, 6, 1, 0, 0, 0, 0, 4, 0, 5, 4, 1, 0, 2, 0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 4, 3],
+      "solution": [6, 4, 3, 5, 2, 1, 2, 1, 5, 4, 3, 6, 1, 6, 2, 3, 5, 4, 3, 5, 4, 1, 6, 2, 4, 3, 6, 2, 1, 5, 5, 2, 1, 6, 4, 3],
+      "clueCount": 15,
+      "techniques": [
+        "naked-single"
+      ],
+      "insight": "Every square today was a naked single, where only one number fits, starting with row 2, column 2."
+    },
+    {
+      "id": "logic-2026-12-15",
+      "type": "logic",
+      "publicationDate": "2026-12-15",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 2556584587,
+      "difficulty": "gentle",
+      "givens": [0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 2, 3, 3, 4, 5, 0, 1, 0, 6, 0, 1, 0, 0, 0, 2, 1, 0, 6, 0, 0, 0, 0, 3, 1, 0, 0],
+      "solution": [4, 3, 2, 5, 6, 1, 1, 5, 6, 4, 2, 3, 3, 4, 5, 2, 1, 6, 6, 2, 1, 3, 5, 4, 2, 1, 4, 6, 3, 5, 5, 6, 3, 1, 4, 2],
+      "clueCount": 14,
+      "techniques": [
+        "naked-single"
+      ],
+      "insight": "Every square today was a naked single, where only one number fits, starting with row 2, column 4."
+    },
+    {
+      "id": "logic-2026-12-16",
+      "type": "logic",
+      "publicationDate": "2026-12-16",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 718011584,
+      "difficulty": "steady",
+      "givens": [0, 4, 1, 0, 6, 5, 0, 0, 0, 1, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 6, 0, 0, 0, 6, 0, 2, 0, 0],
+      "solution": [2, 4, 1, 3, 6, 5, 6, 3, 5, 1, 4, 2, 4, 2, 3, 5, 1, 6, 1, 5, 6, 4, 2, 3, 3, 1, 2, 6, 5, 4, 5, 6, 4, 2, 3, 1],
+      "clueCount": 13,
+      "techniques": [
+        "naked-single",
+        "hidden-single"
+      ],
+      "insight": "Today's puzzle needed a hidden single: the 3 had only one possible place in the middle-left region."
+    },
+    {
+      "id": "logic-2026-12-17",
+      "type": "logic",
+      "publicationDate": "2026-12-17",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 277393545,
+      "difficulty": "steady",
+      "givens": [0, 1, 0, 6, 0, 0, 6, 0, 0, 4, 0, 1, 1, 3, 0, 0, 0, 2, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 3, 0, 0, 1, 4, 0],
+      "solution": [4, 1, 2, 6, 5, 3, 6, 5, 3, 4, 2, 1, 1, 3, 4, 5, 6, 2, 2, 6, 5, 3, 1, 4, 5, 4, 1, 2, 3, 6, 3, 2, 6, 1, 4, 5],
+      "clueCount": 13,
+      "techniques": [
+        "naked-single",
+        "hidden-single"
+      ],
+      "insight": "Today's puzzle needed a hidden single: the 4 had only one possible place in the top-left region."
+    },
+    {
+      "id": "logic-2026-12-18",
+      "type": "logic",
+      "publicationDate": "2026-12-18",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 2770462311,
+      "difficulty": "steady",
+      "givens": [0, 4, 0, 0, 0, 0, 0, 0, 0, 4, 0, 5, 0, 0, 0, 1, 3, 0, 0, 0, 3, 0, 4, 0, 5, 2, 4, 0, 0, 1, 3, 1, 0, 0, 0, 0],
+      "solution": [2, 4, 5, 6, 1, 3, 6, 3, 1, 4, 2, 5, 4, 5, 2, 1, 3, 6, 1, 6, 3, 5, 4, 2, 5, 2, 4, 3, 6, 1, 3, 1, 6, 2, 5, 4],
+      "clueCount": 13,
+      "techniques": [
+        "naked-single",
+        "hidden-single"
+      ],
+      "insight": "Today's puzzle needed a hidden single: the 3 had only one possible place in the top-left region."
+    },
+    {
+      "id": "logic-2026-12-19",
+      "type": "logic",
+      "publicationDate": "2026-12-19",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 2441455650,
+      "difficulty": "tricky",
+      "givens": [1, 0, 4, 5, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 5, 0, 0, 0, 2, 0, 0, 0, 3, 0, 4, 0, 0],
+      "solution": [1, 6, 4, 5, 3, 2, 5, 2, 3, 6, 1, 4, 2, 1, 5, 3, 4, 6, 3, 4, 6, 1, 2, 5, 4, 5, 1, 2, 6, 3, 6, 3, 2, 4, 5, 1],
+      "clueCount": 10,
+      "techniques": [
+        "naked-single",
+        "hidden-single",
+        "pointing"
+      ],
+      "insight": "Today's puzzle needed a pointing step: in the top-left region the 3 could only go in row 2, so the rest of row 2 couldn't be 3."
+    },
+    {
+      "id": "logic-2026-12-20",
+      "type": "logic",
+      "publicationDate": "2026-12-20",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 2045552274,
+      "difficulty": "tricky",
+      "givens": [0, 0, 0, 0, 0, 0, 6, 4, 0, 0, 3, 0, 0, 0, 2, 6, 0, 0, 3, 0, 0, 0, 4, 0, 5, 0, 0, 3, 1, 0, 0, 3, 0, 0, 0, 4],
+      "solution": [2, 5, 3, 4, 6, 1, 6, 4, 1, 2, 3, 5, 4, 1, 2, 6, 5, 3, 3, 6, 5, 1, 4, 2, 5, 2, 4, 3, 1, 6, 1, 3, 6, 5, 2, 4],
+      "clueCount": 12,
+      "techniques": [
+        "naked-single",
+        "hidden-single",
+        "pointing"
+      ],
+      "insight": "Today's puzzle needed a pointing step: in the top-left region the 2 could only go in row 1, so the rest of row 1 couldn't be 2."
+    },
+    {
+      "id": "logic-2026-12-21",
+      "type": "logic",
+      "publicationDate": "2026-12-21",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 4209944745,
+      "difficulty": "gentle",
+      "givens": [0, 3, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 4, 2, 0, 3, 6, 0, 3, 5, 6, 0, 0, 4, 0, 0, 3, 0, 0, 0, 0, 0, 0, 4, 1, 3],
+      "solution": [6, 3, 2, 5, 4, 1, 5, 1, 4, 2, 3, 6, 4, 2, 1, 3, 6, 5, 3, 5, 6, 1, 2, 4, 1, 4, 3, 6, 5, 2, 2, 6, 5, 4, 1, 3],
+      "clueCount": 15,
+      "techniques": [
+        "naked-single"
+      ],
+      "insight": "Every square today was a naked single, where only one number fits, starting with row 3, column 3."
+    },
+    {
+      "id": "logic-2026-12-22",
+      "type": "logic",
+      "publicationDate": "2026-12-22",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 2662882789,
+      "difficulty": "gentle",
+      "givens": [0, 0, 0, 0, 0, 4, 4, 6, 0, 0, 1, 3, 0, 4, 0, 0, 0, 5, 0, 1, 0, 0, 2, 6, 1, 5, 4, 0, 6, 0, 3, 0, 0, 5, 0, 0],
+      "solution": [2, 3, 1, 6, 5, 4, 4, 6, 5, 2, 1, 3, 6, 4, 2, 1, 3, 5, 5, 1, 3, 4, 2, 6, 1, 5, 4, 3, 6, 2, 3, 2, 6, 5, 4, 1],
+      "clueCount": 16,
+      "techniques": [
+        "naked-single"
+      ],
+      "insight": "Every square today was a naked single, where only one number fits, starting with row 1, column 5."
+    },
+    {
+      "id": "logic-2026-12-23",
+      "type": "logic",
+      "publicationDate": "2026-12-23",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 1562636366,
+      "difficulty": "steady",
+      "givens": [0, 0, 5, 1, 0, 0, 0, 0, 3, 0, 2, 5, 5, 2, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 6, 0, 0, 0, 0, 4, 2],
+      "solution": [2, 4, 5, 1, 6, 3, 6, 1, 3, 4, 2, 5, 5, 2, 4, 6, 3, 1, 1, 3, 6, 2, 5, 4, 4, 5, 2, 3, 1, 6, 3, 6, 1, 5, 4, 2],
+      "clueCount": 13,
+      "techniques": [
+        "naked-single",
+        "hidden-single"
+      ],
+      "insight": "Today's puzzle needed a hidden single: the 1 had only one possible place in the top-left region."
+    },
+    {
+      "id": "logic-2026-12-24",
+      "type": "logic",
+      "publicationDate": "2026-12-24",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 4172942890,
+      "difficulty": "steady",
+      "givens": [0, 0, 0, 4, 0, 0, 1, 4, 2, 0, 0, 0, 0, 0, 1, 0, 6, 0, 0, 6, 0, 0, 0, 0, 0, 1, 3, 6, 0, 4, 0, 0, 0, 3, 0, 0],
+      "solution": [3, 5, 6, 4, 1, 2, 1, 4, 2, 5, 3, 6, 4, 3, 1, 2, 6, 5, 2, 6, 5, 1, 4, 3, 5, 1, 3, 6, 2, 4, 6, 2, 4, 3, 5, 1],
+      "clueCount": 12,
+      "techniques": [
+        "naked-single",
+        "hidden-single"
+      ],
+      "insight": "Today's puzzle needed a hidden single: the 2 had only one possible place in the middle-left region."
+    },
+    {
+      "id": "logic-2026-12-25",
+      "type": "logic",
+      "publicationDate": "2026-12-25",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 2599914955,
+      "difficulty": "steady",
+      "givens": [5, 0, 0, 0, 4, 0, 0, 4, 0, 0, 1, 0, 1, 0, 5, 0, 0, 4, 0, 6, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2, 1, 0, 5, 0, 0],
+      "solution": [5, 3, 1, 2, 4, 6, 6, 4, 2, 3, 1, 5, 1, 2, 5, 6, 3, 4, 4, 6, 3, 1, 5, 2, 3, 5, 6, 4, 2, 1, 2, 1, 4, 5, 6, 3],
+      "clueCount": 12,
+      "techniques": [
+        "naked-single",
+        "hidden-single"
+      ],
+      "insight": "Today's puzzle needed a hidden single: the 1 had only one possible place in the top-left region."
+    },
+    {
+      "id": "logic-2026-12-26",
+      "type": "logic",
+      "publicationDate": "2026-12-26",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 465776178,
+      "difficulty": "tricky",
+      "givens": [0, 0, 0, 0, 2, 3, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 2, 0, 4, 0, 0, 2, 0, 6, 5, 0, 0, 4, 0, 0, 0],
+      "solution": [4, 1, 5, 6, 2, 3, 6, 2, 3, 5, 4, 1, 2, 4, 1, 3, 5, 6, 3, 5, 6, 2, 1, 4, 1, 3, 2, 4, 6, 5, 5, 6, 4, 1, 3, 2],
+      "clueCount": 10,
+      "techniques": [
+        "naked-single",
+        "hidden-single",
+        "pointing"
+      ],
+      "insight": "Today's puzzle needed a pointing step: in the top-left region the 6 could only go in column 1, so the rest of column 1 couldn't be 6."
+    },
+    {
+      "id": "logic-2026-12-27",
+      "type": "logic",
+      "publicationDate": "2026-12-27",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 289782628,
+      "difficulty": "tricky",
+      "givens": [0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 6, 0, 0, 0, 6, 5, 1, 0, 0, 0, 0, 0, 0, 4, 5, 0, 0, 6, 0, 0, 0, 2, 0, 0, 0],
+      "solution": [5, 2, 6, 3, 1, 4, 3, 1, 4, 5, 2, 6, 2, 4, 3, 6, 5, 1, 1, 6, 5, 4, 3, 2, 4, 5, 1, 2, 6, 3, 6, 3, 2, 1, 4, 5],
+      "clueCount": 10,
+      "techniques": [
+        "naked-single",
+        "hidden-single",
+        "pointing"
+      ],
+      "insight": "Today's puzzle needed a pointing step: in the middle-right region the 2 could only go in row 4, so the rest of row 4 couldn't be 2."
+    },
+    {
+      "id": "logic-2026-12-28",
+      "type": "logic",
+      "publicationDate": "2026-12-28",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 4028610667,
+      "difficulty": "gentle",
+      "givens": [0, 0, 0, 6, 4, 0, 0, 4, 5, 0, 0, 3, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1, 5, 0, 2, 0, 0, 4, 1, 0, 0, 0, 5, 2],
+      "solution": [2, 1, 3, 6, 4, 5, 6, 4, 5, 2, 1, 3, 3, 5, 1, 4, 2, 6, 4, 2, 6, 5, 3, 1, 5, 3, 2, 1, 6, 4, 1, 6, 4, 3, 5, 2],
+      "clueCount": 14,
+      "techniques": [
+        "naked-single"
+      ],
+      "insight": "Every square today was a naked single, where only one number fits, starting with row 1, column 6."
+    },
+    {
+      "id": "logic-2026-12-29",
+      "type": "logic",
+      "publicationDate": "2026-12-29",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 479070546,
+      "difficulty": "gentle",
+      "givens": [2, 4, 1, 0, 0, 6, 0, 0, 3, 0, 1, 0, 0, 0, 6, 0, 0, 1, 0, 0, 0, 0, 5, 0, 1, 0, 0, 2, 0, 0, 6, 0, 0, 1, 4, 0],
+      "solution": [2, 4, 1, 5, 3, 6, 5, 6, 3, 4, 1, 2, 4, 5, 6, 3, 2, 1, 3, 1, 2, 6, 5, 4, 1, 3, 4, 2, 6, 5, 6, 2, 5, 1, 4, 3],
+      "clueCount": 14,
+      "techniques": [
+        "naked-single"
+      ],
+      "insight": "Every square today was a naked single, where only one number fits, starting with row 1, column 5."
+    },
+    {
+      "id": "logic-2026-12-30",
+      "type": "logic",
+      "publicationDate": "2026-12-30",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 731576496,
+      "difficulty": "steady",
+      "givens": [0, 4, 0, 5, 0, 2, 5, 0, 0, 0, 0, 4, 0, 3, 1, 0, 4, 0, 0, 0, 0, 1, 3, 0, 0, 0, 2, 0, 0, 0, 0, 6, 0, 0, 0, 0],
+      "solution": [1, 4, 3, 5, 6, 2, 5, 2, 6, 3, 1, 4, 6, 3, 1, 2, 4, 5, 2, 5, 4, 1, 3, 6, 4, 1, 2, 6, 5, 3, 3, 6, 5, 4, 2, 1],
+      "clueCount": 12,
+      "techniques": [
+        "naked-single",
+        "hidden-single"
+      ],
+      "insight": "Today's puzzle needed a hidden single: the 2 had only one possible place in the top-left region."
+    },
+    {
+      "id": "logic-2026-12-31",
+      "type": "logic",
+      "publicationDate": "2026-12-31",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "seed": 920956475,
+      "difficulty": "steady",
+      "givens": [5, 6, 0, 0, 0, 0, 0, 1, 0, 5, 0, 0, 0, 4, 0, 0, 1, 0, 0, 0, 0, 0, 0, 5, 0, 0, 1, 4, 0, 0, 6, 0, 0, 2, 3, 0],
+      "solution": [5, 6, 3, 1, 2, 4, 4, 1, 2, 5, 6, 3, 3, 4, 5, 6, 1, 2, 1, 2, 6, 3, 4, 5, 2, 3, 1, 4, 5, 6, 6, 5, 4, 2, 3, 1],
+      "clueCount": 12,
+      "techniques": [
+        "naked-single",
+        "hidden-single"
+      ],
+      "insight": "Today's puzzle needed a hidden single: the 4 had only one possible place in the top-left region."
+    }
+  ]
+}

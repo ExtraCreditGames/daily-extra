@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- The Daily Extra: the Extra Credit Games star on a day page (a new puzzle every day) -->
+  <circle cx="100" cy="100" r="100" fill="#012c43"/>
+  <g transform="rotate(-6 100 104)"><rect x="46" y="44" width="108" height="120" rx="10" fill="#fff4d6"/><path d="M46,54 a10,10 0 0 1 10,-10 h88 a10,10 0 0 1 10,10 v18 h-108 Z" fill="#f4a340"/><g transform="translate(100,120) scale(.66)"><path d="M0,-50 L14,-17 L49,-15 L22,8 L31,42 L0,23 L-31,42 L-22,8 L-49,-15 L-14,-17 Z" fill="#fcd257" stroke="#fcd257" stroke-width="10" stroke-linejoin="round"/><circle cx="-11" cy="0" r="4" fill="#3a2a00"/><circle cx="11" cy="0" r="4" fill="#3a2a00"/><path d="M-9,10 Q0,18 9,10" fill="none" stroke="#3a2a00" stroke-width="3.5" stroke-linecap="round"/></g></g>
+</svg>

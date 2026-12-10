@@ -1,0 +1,160 @@
+// By Definition: the page. Rules live in game.js; this file only draws and listens.
+import { startPage, howToPlay } from '../core/page.js';
+import { $, h, announce } from '../core/dom.js';
+import * as G from './game.js';
+import { BLANK } from './entry.js';
+
+const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+
+startPage('word', (ctx) => {
+  const { puzzle } = ctx;
+  const { session, reset } = ctx.restore((saved) => saved?.sig === puzzle.letters.join(''));
+  let state = (session && G.reviveState(puzzle, session.state)) || G.createState(puzzle);
+  let picked = null;      // answer position chosen for a swap
+  let confirming = false; // "reveal the word?" asked inline
+  let message = reset ? { text: 'This puzzle was corrected since your last visit, so it starts fresh.', good: false } : null;
+
+  const app = $('app');
+  const save = () => ctx.save(state.status, state);
+
+  // Which control had focus, so a redraw can put focus back on its replacement.
+  const help = howToPlay(ctx, 'How to play',
+    h('p', { text: 'Use the definition to work out the word, then spell it with the letters. Tap a letter to place it, or type on a keyboard. Tap a placed letter to send it back; tap one placed letter and then another to swap them.' }),
+          h('p', { text: 'Clues and reveals are always free and change nothing: everyone gets the same word card at the end. There is no limit on checking.' }));
+
+  function focusKey() {
+    const a = document.activeElement;
+    if (!a || !app.contains(a)) return null;
+    if (a.id) return `#${a.id}`;
+    if (a.dataset?.i !== undefined) return `.slot[data-i="${a.dataset.i}"]`;
+    if (a.dataset?.id !== undefined) return '.bank .letter';
+    return null;
+  }
+
+  function render(focus) {
+    const keep = focus === undefined ? focusKey() : null;
+    const n = puzzle.word.length;
+    const done = state.status === 'completed';
+    const slots = h('div', { class: 'slots', role: 'group', 'aria-label': `Your answer, ${n} letters` },
+      ...state.slots.map((id, i) => {
+        const letter = id === null ? '' : puzzle.letters[id];
+        const locked = state.locked[i];
+        return h('button', {
+          type: 'button', class: `slot${id !== null ? ' filled' : ''}${locked ? ' locked' : ''}${picked === i ? ' picked' : ''}`,
+          'data-i': i, 'aria-disabled': done || locked ? 'true' : null,
+          'aria-label': `Position ${i + 1} of ${n}: ${letter ? letter.toUpperCase() : 'empty'}${locked ? ', revealed' : ''}`,
+          onclick: () => onSlot(i),
+        }, letter.toUpperCase());
+      }));
+    const bankIds = G.bank(puzzle, state);
+    const bank = h('div', { class: 'bank', role: 'group', 'aria-label': 'Letters to use' },
+      ...bankIds.map(id => h('button', { type: 'button', class: 'letter', 'data-id': id, 'aria-label': `Letter ${puzzle.letters[id].toUpperCase()}`, disabled: done, onclick: () => act(G.place(puzzle, state, id), 'bank') }, puzzle.letters[id].toUpperCase())));
+    const clues = G.clueList(puzzle).slice(0, state.clues);
+    const nodes = [
+      h('p', { class: 'kicker', text: `Today's word has ${NUMBERS[n] ?? n} letters.` }),
+      !done && help.top ? help.node() : null,
+      h('div', { class: 'panel' }, h('span', { class: 'label', text: 'Definition' }), h('p', { class: 'definition', text: puzzle.definition }),
+        clues.length ? h('ol', { class: 'clues', 'aria-label': 'Clues' }, ...clues.map(c => h('li', { text: c }))) : null),
+      slots,
+      done ? null : bank,
+      h('p', { class: `status${message?.good ? ' good' : ''}`, id: 'status', role: 'status', text: message?.text ?? '' }),
+    ];
+    if (!done) {
+      nodes.push(
+        h('div', { class: 'row' },
+          h('button', { type: 'button', class: 'primary', id: 'check', onclick: check, text: 'Check' }),
+          h('button', { type: 'button', id: 'clear', onclick: () => act(G.clear(puzzle, state)), text: 'Clear' }),
+          h('button', { type: 'button', id: 'shuffle', onclick: () => act(G.shuffleBank(puzzle, state)), text: 'Shuffle letters' })),
+        h('div', { class: 'row', role: 'group', 'aria-label': 'Help (always free)' },
+          h('button', { type: 'button', id: 'clue', disabled: state.clues >= G.clueList(puzzle).length, onclick: clue, text: state.clues >= G.clueList(puzzle).length ? 'No more clues' : 'Another clue' }),
+          h('button', { type: 'button', id: 'reveal-letter', onclick: revealLetter, text: 'Reveal a letter' }),
+          confirming
+            ? h('span', { class: 'confirm' }, h('span', { text: 'Show the whole word?' }),
+                h('button', { type: 'button', id: 'reveal-yes', onclick: revealWord, text: 'Show it' }),
+                h('button', { type: 'button', id: 'reveal-no', onclick: () => { confirming = false; render('#reveal-word'); }, text: 'Keep trying' }))
+            : h('button', { type: 'button', id: 'reveal-word', onclick: () => { confirming = true; render('#reveal-yes'); }, text: 'Reveal the word' })),
+        help.top ? null : help.node(),
+      );
+    }
+    app.replaceChildren(...nodes.filter(Boolean));
+    if (done) ctx.finish([wordCard()]);
+    const target = focus || keep;
+    if (target && !done) (app.querySelector(target) || app.querySelector('#check'))?.focus();
+  }
+
+  function act(next, from) {
+    if (next === state) return;
+    state = next; picked = null; confirming = false; message = null;
+    save();
+    // keep focus near where the player is working
+    render(from === 'bank' ? (G.bank(puzzle, state).length ? '.bank .letter' : '#check') : undefined);
+  }
+
+  function onSlot(i) {
+    if (state.status !== 'in-progress' || state.locked[i]) return;
+    if (picked === null) {
+      if (state.slots[i] === null) return;
+      picked = i; message = { text: `Position ${i + 1} chosen. Choose another position to swap, or the same one to send its letter back.` };
+      render(`.slot[data-i="${i}"]`); return;
+    }
+    if (picked === i) { const p = picked; picked = null; state = G.removeAt(puzzle, state, p); save(); message = null; render(`.slot[data-i="${i}"]`); return; }
+    state = G.swap(puzzle, state, picked, i); picked = null; message = null; save(); render(`.slot[data-i="${i}"]`);
+  }
+
+  function check() {
+    const { state: next, result } = G.submit(puzzle, state);
+    if (result === 'incomplete') { message = { text: `Place all ${puzzle.word.length} letters first.` }; render('#check'); announce(message.text); return; }
+    if (result === 'incorrect') { message = { text: 'Not quite. Try another arrangement or use a clue.' }; render('#check'); announce(message.text); return; }
+    state = next; message = { text: 'Nicely done.', good: true }; save(); render(); announce(`Nicely done. The word is ${puzzle.word}.`);
+  }
+  function clue() {
+    state = G.moreClues(puzzle, state); message = null; save(); render('#clue');
+    const c = G.clueList(puzzle)[state.clues - 1]; announce(`Clue ${state.clues}: ${c.replace(BLANK, 'blank')}`);
+  }
+  function revealLetter() {
+    const { state: next, index } = G.revealLetter(puzzle, state);
+    if (index < 0) return;
+    state = next; picked = null; save();
+    message = { text: `Letter ${index + 1} is ${puzzle.word[index].toUpperCase()}.`, good: state.status === 'completed' };
+    render(state.status === 'completed' ? undefined : '#reveal-letter'); announce(message.text);
+  }
+  function revealWord() {
+    state = G.revealWord(puzzle, state); confirming = false; picked = null;
+    message = { text: `The word is ${puzzle.word.toUpperCase()}.` }; save(); render(); announce(message.text);
+  }
+
+  function wordCard() {
+    const p = puzzle.pronunciation;
+    const say = 'speechSynthesis' in window ? h('button', { type: 'button', class: 'quiet', onclick: () => { const u = new SpeechSynthesisUtterance(puzzle.word); u.lang = 'en'; speechSynthesis.cancel(); speechSynthesis.speak(u); }, 'aria-label': `Hear it: ${puzzle.word}, in your device's voice`, text: 'Hear it' }) : null;
+    const dl = h('dl');
+    const item = (t, v) => { if (v) dl.append(h('dt', { text: t }), h('dd', { text: v })); };
+    item('Similar words', puzzle.synonyms?.join(', '));
+    item('Opposites', puzzle.antonyms?.join(', '));
+    item('Usage', puzzle.usageNote);
+    item('Word origin', puzzle.etymology);
+    return h('article', { class: 'card', 'aria-labelledby': 'card-word' },
+      h('p', { class: 'finish', text: state.finish === 'revealed' ? 'Revealed. Here is today’s word.' : 'Solved. Here is today’s word.' }),
+      h('h2', { id: 'card-word', text: cap(puzzle.word) }),
+      h('p', { class: 'pos', text: puzzle.partOfSpeech.join(', ') }),
+      p ? h('p', { class: 'say' }, `Say it: ${p.plainLanguage}`, p.ipa ? h('span', { class: 'ipa', text: `  ${p.ipa}` }) : null, say) : null,
+      h('p', { class: 'def', text: puzzle.definition }),
+      ...puzzle.examples.map(x => h('blockquote', { text: x })),
+      dl,
+      puzzle.extra ? h('div', { class: 'extra' }, h('span', { class: 'label', text: 'A little extra' }), h('p', { text: puzzle.extra })) : null);
+  }
+
+  // Physical keyboard: letters place, Backspace removes, Enter checks.
+  document.addEventListener('keydown', (e) => {
+    if (state.status !== 'in-progress' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest?.('input, textarea, select, summary')) return;
+    if (/^[a-zA-Z]$/.test(e.key)) {
+      const next = G.typeLetter(puzzle, state, e.key);
+      if (next !== state) { e.preventDefault(); act(next); } else { message = { text: `No ${e.key.toUpperCase()} left to place.` }; render(); }
+    } else if (e.key === 'Backspace') { e.preventDefault(); act(G.backspace(puzzle, state)); }
+    // Enter checks once every letter is placed, even if focus is on a letter; otherwise buttons behave normally.
+    else if (e.key === 'Enter' && (G.isFull(state) ? !e.target.closest?.('a, #clue, #reveal-letter, #reveal-word, #reveal-yes, #reveal-no, #clear, #shuffle') : !e.target.closest?.('button, a'))) { e.preventDefault(); check(); }
+  });
+
+  render();
+});

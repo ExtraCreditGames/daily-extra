@@ -1,0 +1,327 @@
+{
+  "type": "word",
+  "schemaVersion": 1,
+  "puzzles": [
+    {
+      "id": "word-2026-12-05",
+      "type": "word",
+      "publicationDate": "2026-12-05",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "word": "candor",
+      "partOfSpeech": [
+        "noun"
+      ],
+      "definition": "The quality of being open and honest in what you say, even when the truth is awkward.",
+      "contextClue": "I was grateful for her _____ when she told me my plan had a serious flaw.",
+      "additionalClues": [
+        "It's the opposite of hiding what you really think.",
+        "British spelling adds a U near the end."
+      ],
+      "pronunciation": {
+        "plainLanguage": "KAN-der",
+        "ipa": "/ˈkændər/"
+      },
+      "examples": [
+        "The coach spoke with candor about the team's weak defense."
+      ],
+      "synonyms": [
+        "frankness",
+        "honesty",
+        "openness"
+      ],
+      "usageNote": "British English spells it candour.",
+      "etymology": "From Latin candor, “whiteness, brightness,” from candēre, “to shine.” The sense of plain, open speech came later.",
+      "difficulty": "moderate",
+      "sources": [
+        {
+          "title": "Wiktionary: candor",
+          "url": "https://en.wiktionary.org/wiki/candor",
+          "checked": "meaning, pronunciation, and origin"
+        }
+      ],
+      "reviewStatus": "draft",
+      "letters": [
+        "n",
+        "d",
+        "r",
+        "o",
+        "a",
+        "c"
+      ]
+    },
+    {
+      "id": "word-2026-12-06",
+      "type": "word",
+      "publicationDate": "2026-12-06",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "word": "brisk",
+      "partOfSpeech": [
+        "adjective"
+      ],
+      "definition": "Quick and full of energy.",
+      "contextClue": "We went for a _____ walk to warm up on the cold morning.",
+      "additionalClues": [
+        "A sharp, cold wind can be described this way too."
+      ],
+      "pronunciation": {
+        "plainLanguage": "BRISK",
+        "ipa": "/brɪsk/"
+      },
+      "examples": [
+        "Business at the bakery was brisk all afternoon.",
+        "A brisk wind blew in from the sea."
+      ],
+      "synonyms": [
+        "lively",
+        "quick",
+        "energetic"
+      ],
+      "antonyms": [
+        "sluggish",
+        "slow"
+      ],
+      "etymology": "First recorded in English in the late 1500s. Its origin is uncertain; it may come from French brusque.",
+      "difficulty": "accessible",
+      "sources": [
+        {
+          "title": "Wiktionary: brisk",
+          "url": "https://en.wiktionary.org/wiki/brisk",
+          "checked": "meaning, pronunciation, and origin"
+        }
+      ],
+      "reviewStatus": "draft",
+      "letters": [
+        "r",
+        "k",
+        "i",
+        "b",
+        "s"
+      ]
+    },
+    {
+      "id": "word-2026-12-07",
+      "type": "word",
+      "publicationDate": "2026-12-07",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "word": "glean",
+      "partOfSpeech": [
+        "verb"
+      ],
+      "definition": "To gather information or knowledge bit by bit, often with some effort.",
+      "contextClue": "From the old letters, the historian was able to _____ a few facts about the family.",
+      "additionalClues": [
+        "Farm workers once did this with the grain left in a field after the harvest."
+      ],
+      "pronunciation": {
+        "plainLanguage": "GLEEN",
+        "ipa": "/ɡliːn/"
+      },
+      "examples": [
+        "She gleaned a few useful tips from watching the experts."
+      ],
+      "etymology": "From Old French glener, from Late Latin glennare, “to gather grain left behind.”",
+      "difficulty": "challenging",
+      "sources": [
+        {
+          "title": "Wiktionary: glean",
+          "url": "https://en.wiktionary.org/wiki/glean",
+          "checked": "meaning, pronunciation, and origin"
+        }
+      ],
+      "reviewStatus": "draft",
+      "letters": [
+        "a",
+        "g",
+        "l",
+        "e",
+        "n"
+      ]
+    },
+    {
+      "id": "word-2026-12-08",
+      "type": "word",
+      "publicationDate": "2026-12-08",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "word": "lofty",
+      "partOfSpeech": [
+        "adjective"
+      ],
+      "definition": "Very high, or aiming high in ideals and ambitions.",
+      "contextClue": "She had _____ goals: to find a cure for a disease and to write a novel.",
+      "additionalClues": [
+        "It can describe a tall mountain or a proud manner."
+      ],
+      "pronunciation": {
+        "plainLanguage": "LAWF-tee",
+        "ipa": "/ˈlɔːfti/"
+      },
+      "examples": [
+        "The lofty ceiling made the old hall feel enormous."
+      ],
+      "synonyms": [
+        "towering",
+        "noble",
+        "grand"
+      ],
+      "etymology": "From loft, an upper room, which comes from Old Norse lopt, “air, sky.”",
+      "difficulty": "moderate",
+      "sources": [
+        {
+          "title": "Wiktionary: lofty",
+          "url": "https://en.wiktionary.org/wiki/lofty",
+          "checked": "meaning, pronunciation, and origin"
+        }
+      ],
+      "reviewStatus": "draft",
+      "letters": [
+        "f",
+        "y",
+        "t",
+        "o",
+        "l"
+      ]
+    },
+    {
+      "id": "word-2026-12-09",
+      "type": "word",
+      "publicationDate": "2026-12-09",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "word": "humid",
+      "partOfSpeech": [
+        "adjective"
+      ],
+      "definition": "Holding a lot of water vapor, so the air feels damp and heavy.",
+      "contextClue": "After the storm, the air was so _____ that our shirts stuck to our backs.",
+      "additionalClues": [
+        "Weather forecasts often give this as a percentage."
+      ],
+      "pronunciation": {
+        "plainLanguage": "HYOO-mid",
+        "ipa": "/ˈhjuːmɪd/"
+      },
+      "examples": [
+        "Summers in Houston are hot and humid."
+      ],
+      "synonyms": [
+        "muggy",
+        "damp",
+        "sticky"
+      ],
+      "antonyms": [
+        "dry",
+        "arid"
+      ],
+      "etymology": "From Latin umidus or humidus, “moist,” from umēre, “to be moist.”",
+      "difficulty": "accessible",
+      "sources": [
+        {
+          "title": "Wiktionary: humid",
+          "url": "https://en.wiktionary.org/wiki/humid",
+          "checked": "meaning, pronunciation, and origin"
+        }
+      ],
+      "reviewStatus": "draft",
+      "letters": [
+        "u",
+        "m",
+        "h",
+        "d",
+        "i"
+      ]
+    },
+    {
+      "id": "word-2026-12-10",
+      "type": "word",
+      "publicationDate": "2026-12-10",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "word": "beckon",
+      "partOfSpeech": [
+        "verb"
+      ],
+      "definition": "To signal to someone, usually with a hand or a nod, that they should come closer.",
+      "contextClue": "From across the room, my aunt began to _____ me over to meet her friends.",
+      "additionalClues": [
+        "A curled finger often does this.",
+        "Something tempting, like a warm bed, can be said to do this too."
+      ],
+      "pronunciation": {
+        "plainLanguage": "BEK-uhn",
+        "ipa": "/ˈbɛkən/"
+      },
+      "examples": [
+        "The guide turned to beckon us down the narrow path."
+      ],
+      "etymology": "From Old English bēcnan, “to make a sign,” related to beacon.",
+      "difficulty": "moderate",
+      "sources": [
+        {
+          "title": "Wiktionary: beckon",
+          "url": "https://en.wiktionary.org/wiki/beckon",
+          "checked": "meaning, pronunciation, and origin"
+        }
+      ],
+      "reviewStatus": "draft",
+      "letters": [
+        "e",
+        "o",
+        "k",
+        "n",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "word-2026-12-11",
+      "type": "word",
+      "publicationDate": "2026-12-11",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "word": "onomatopoeia",
+      "partOfSpeech": [
+        "noun"
+      ],
+      "definition": "Making a word from the sound it names, as in buzz, sizzle, or hiccup.",
+      "contextClue": "Comic books are full of _____: words like “pow,” “zap,” and “whoosh.”",
+      "additionalClues": [
+        "Moo, quack, and woof are good examples."
+      ],
+      "pronunciation": {
+        "plainLanguage": "on-uh-mat-uh-PEE-uh",
+        "ipa": "/ˌɒnəˌmætəˈpiːə/"
+      },
+      "examples": [
+        "The poem's onomatopoeia, with its hiss and crackle, lets you hear the fire."
+      ],
+      "etymology": "From Greek onomatopoiía, “the making of names,” from onoma, “name,” and poiein, “to make.”",
+      "difficulty": "challenging",
+      "sources": [
+        {
+          "title": "Wiktionary: onomatopoeia",
+          "url": "https://en.wiktionary.org/wiki/onomatopoeia",
+          "checked": "meaning, pronunciation, and origin"
+        }
+      ],
+      "reviewStatus": "draft",
+      "letters": [
+        "m",
+        "e",
+        "p",
+        "n",
+        "o",
+        "a",
+        "o",
+        "o",
+        "a",
+        "t",
+        "i",
+        "o"
+      ]
+    }
+  ]
+}

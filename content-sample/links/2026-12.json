@@ -1,0 +1,300 @@
+{
+  "type": "links",
+  "schemaVersion": 1,
+  "puzzles": [
+    {
+      "id": "links-2026-12-09",
+      "type": "links",
+      "publicationDate": "2026-12-09",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "word": "tiny",
+      "partOfSpeech": "adjective",
+      "definition": "Much less than usual in size, sometimes barely large enough to see.",
+      "synonyms": [
+        {
+          "word": "small"
+        },
+        {
+          "word": "little"
+        },
+        {
+          "word": "minute",
+          "hard": true,
+          "gloss": "extremely small; said my-NOOT"
+        },
+        {
+          "word": "miniature"
+        },
+        {
+          "word": "wee",
+          "hard": true,
+          "gloss": "small; used mostly in Scotland and in friendly speech"
+        }
+      ],
+      "antonyms": [
+        {
+          "word": "huge"
+        },
+        {
+          "word": "enormous"
+        },
+        {
+          "word": "giant"
+        },
+        {
+          "word": "immense"
+        },
+        {
+          "word": "colossal",
+          "hard": true,
+          "gloss": "extremely large, like a giant statue"
+        }
+      ],
+      "decoys": [
+        {
+          "word": "thin",
+          "why": "Narrow from side to side. A thin snake can be very long."
+        },
+        {
+          "word": "light",
+          "why": "Not heavy. A large balloon is light but far from small."
+        },
+        {
+          "word": "young",
+          "why": "Not old. Young animals are often small, but the word is about age."
+        },
+        {
+          "word": "cute",
+          "why": "Pretty in a sweet way, which is about looks, not size."
+        },
+        {
+          "word": "quiet",
+          "why": "Making little sound. Small things can be loud."
+        },
+        {
+          "word": "cheap",
+          "why": "Low in price, whatever the size."
+        },
+        {
+          "word": "brief",
+          "why": "Short in time, not in size."
+        },
+        {
+          "word": "weak",
+          "why": "Lacking strength. A large animal can be weak and a small one strong."
+        },
+        {
+          "word": "heavy",
+          "why": "Weighing a lot. A small stone can be heavy."
+        },
+        {
+          "word": "round",
+          "why": "Shaped like a circle or a ball, at any size."
+        },
+        {
+          "word": "soft",
+          "why": "Easy to press or gentle to touch, not a measure of size."
+        },
+        {
+          "word": "rare",
+          "why": "Not found often. Rare things come in every size."
+        },
+        {
+          "word": "shallow",
+          "why": "Not deep. A shallow lake can still be wide."
+        },
+        {
+          "word": "faint",
+          "why": "Hard to see or hear, which is not the same as small."
+        },
+        {
+          "word": "simple",
+          "why": "Plain or easy to understand, whatever its size."
+        }
+      ],
+      "difficulty": "accessible",
+      "sources": [
+        {
+          "title": "Wiktionary: tiny",
+          "url": "https://en.wiktionary.org/wiki/tiny",
+          "checked": "meaning, synonyms, and antonyms"
+        }
+      ],
+      "reviewStatus": "draft",
+      "grid": [
+        "colossal",
+        "round",
+        "cheap",
+        "young",
+        "minute",
+        "little",
+        "cute",
+        "brief",
+        "shallow",
+        "enormous",
+        "light",
+        "thin",
+        "giant",
+        "soft",
+        "simple",
+        "quiet",
+        "miniature",
+        "huge",
+        "immense",
+        "small",
+        "wee",
+        "weak",
+        "faint",
+        "rare",
+        "heavy"
+      ]
+    },
+    {
+      "id": "links-2026-12-10",
+      "type": "links",
+      "publicationDate": "2026-12-10",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "word": "hasty",
+      "partOfSpeech": "adjective",
+      "definition": "Done or acting too fast, without enough thought.",
+      "synonyms": [
+        {
+          "word": "hurried"
+        },
+        {
+          "word": "rushed"
+        },
+        {
+          "word": "quick"
+        },
+        {
+          "word": "speedy"
+        },
+        {
+          "word": "rash",
+          "hard": true,
+          "gloss": "acting without thinking about the risks"
+        }
+      ],
+      "antonyms": [
+        {
+          "word": "slow"
+        },
+        {
+          "word": "careful"
+        },
+        {
+          "word": "leisurely"
+        },
+        {
+          "word": "unhurried"
+        },
+        {
+          "word": "deliberate",
+          "hard": true,
+          "gloss": "done slowly and on purpose, with care"
+        }
+      ],
+      "decoys": [
+        {
+          "word": "angry",
+          "why": "Annoyed or cross. Anger can make people rush, but the word is about feeling."
+        },
+        {
+          "word": "busy",
+          "why": "Having lots to do, whether or not you rush it."
+        },
+        {
+          "word": "early",
+          "why": "Before the usual time, which can be planned with care."
+        },
+        {
+          "word": "late",
+          "why": "After the expected time. It is about timing, not about rushing."
+        },
+        {
+          "word": "clumsy",
+          "why": "Moving awkwardly. Careful people can be clumsy too."
+        },
+        {
+          "word": "loud",
+          "why": "Making a lot of noise, at any speed."
+        },
+        {
+          "word": "lazy",
+          "why": "Unwilling to make an effort, which is different from rushing."
+        },
+        {
+          "word": "brief",
+          "why": "Lasting a short time. A brief talk can be well planned."
+        },
+        {
+          "word": "brave",
+          "why": "Ready to face danger. Brave choices can be slow and careful."
+        },
+        {
+          "word": "nervous",
+          "why": "Worried or uneasy, which can happen at any speed."
+        },
+        {
+          "word": "modern",
+          "why": "New or recent in style, not done quickly."
+        },
+        {
+          "word": "tired",
+          "why": "In need of rest. Tired people may slow down or rush to finish."
+        },
+        {
+          "word": "bossy",
+          "why": "Fond of telling others what to do, at any pace."
+        },
+        {
+          "word": "rude",
+          "why": "Impolite. Rushing past someone can be rude, but the words differ."
+        },
+        {
+          "word": "stubborn",
+          "why": "Unwilling to change your mind, whatever the pace."
+        }
+      ],
+      "difficulty": "moderate",
+      "sources": [
+        {
+          "title": "Wiktionary: hasty",
+          "url": "https://en.wiktionary.org/wiki/hasty",
+          "checked": "meaning, synonyms, and antonyms"
+        }
+      ],
+      "reviewStatus": "draft",
+      "grid": [
+        "careful",
+        "rash",
+        "bossy",
+        "clumsy",
+        "speedy",
+        "stubborn",
+        "rushed",
+        "busy",
+        "nervous",
+        "quick",
+        "early",
+        "unhurried",
+        "modern",
+        "loud",
+        "angry",
+        "slow",
+        "brave",
+        "brief",
+        "deliberate",
+        "rude",
+        "leisurely",
+        "tired",
+        "late",
+        "hurried",
+        "lazy"
+      ]
+    }
+  ]
+}

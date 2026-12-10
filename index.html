@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Daily Extra · Little daily puzzles</title>
+<meta name="description" content="Little daily puzzles for curious minds of all ages: a word, a mini Sudoku, and a number puzzle. Free, no accounts, no streaks.">
+<meta name="theme-color" content="#012c43">
+<meta property="og:title" content="The Daily Extra">
+<meta property="og:description" content="Little daily puzzles for curious minds of all ages.">
+<meta property="og:url" content="https://dailyextra.fun/">
+<meta property="og:image" content="https://dailyextra.fun/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Daily Extra, written in bold script between a calendar page and the smiling Extra Credit Games star">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Extra">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles/daily.css">
+<style>
+  /* dailyextra.fun: the navy band becomes the whole site, in the badge's colours */
+  html, body.home { background: #012c43; background-image: none; color: #fff; }
+  body.home { --ink: #fff; --muted: #d6e2e9; --soft: #b9cdd8; --line: #3d6680; --tile: #0d3d57; --paper: #012c43; --accent-text: #fcd257; }
+  .home .top { justify-content: space-between; }
+  .home .brand { color: #fcd257; }
+  .home .top nav a { color: #d6e2e9; font-size: .9rem; margin-left: 12px; }
+  .home h1 { font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.05; letter-spacing: -.035em; margin: 18px 0 8px; color: #fff; }
+  .home .kicker { color: #d6e2e9; margin: 0; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 22px; }
+  .pcard { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; background: #0d3d57; border: 2px solid #3d6680; color: #fff; text-decoration: none; }
+  .pcard:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 #fcd257; }
+  @media (prefers-reduced-motion: reduce) { .pcard:hover { transform: none; } }
+  .pcard .name { font-size: 1.3rem; font-weight: 900; letter-spacing: -.03em; color: #fcd257; }
+  .pcard .desc { color: #d6e2e9; }
+  .pcard .state { margin-top: auto; padding-top: 6px; font-size: .9rem; font-weight: 700; color: #9ad1a6; min-height: 1.6em; }
+  .home :focus-visible { outline-color: #fcd257; }
+  .home .next { border-color: #3d6680; background: #0d3d57; }
+  .home .label { color: #b9cdd8; }
+  section.text { margin-top: 30px; padding-top: 6px; border-top: 1px solid #2a5570; }
+  section.text h2 { color: #fff; }
+  section.text p, section.text li { color: #d6e2e9; max-width: 38em; }
+  section.text ul { padding-left: 1.2em; }
+  .home a { color: #fff; }
+  .home button { background: #0d3d57; color: #fff; border-color: #d6e2e9; }
+  .home button:hover:not(:disabled) { box-shadow: 3px 3px 0 #fcd257; }
+  .home footer.foot, .home footer.foot a { color: #b9cdd8; }
+  .home .ec-badge { vertical-align: -4px; margin-right: 6px; }
+</style>
+<script type="module" src="/src/core/landing.js"></script>
+</head>
+<body class="home">
+<a class="skip" href="#main">Skip to the puzzles</a>
+<header class="top">
+  <a class="brand" href="/">The Daily Extra</a>
+  <nav aria-label="This page"><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
+</header>
+<main id="main" tabindex="-1">
+  <h1>Little puzzles for curious minds of all ages.</h1>
+  <p class="kicker">A few minutes a day. New puzzles at midnight, your time.</p>
+  <div class="cards">
+    <a class="pcard" href="/word/" data-type="word"><span class="name">By Definition</span><span class="desc">Discover an interesting word.</span><span class="state"></span></a>
+    <a class="pcard" href="/logic/" data-type="logic"><span class="name">Daily Logic</span><span class="desc">Give your deductive reasoning a little exercise.</span><span class="desc">Play with numbers or letters.</span><span class="state"></span></a>
+    <a class="pcard" href="/numbers/" data-type="numbers"><span class="name">Make It Count</span><span class="desc">Find a clever way to reach today’s number.</span><span class="state"></span></a>
+  </div>
+
+  <section class="text" id="about" aria-labelledby="about-h">
+    <h2 id="about-h">About these puzzles</h2>
+    <p>We believe a good puzzle can be a small, satisfying part of your day. Each one gives you something to think about, something new to learn, and a natural place to stop. There are no streaks to keep, no rankings, and nothing asking you to come back. Play whenever you feel curious.</p>
+    <p>Daily Logic and Make It Count start off simple on Monday and Tuesday and get progressively more challenging through the week, with the most challenging on the weekend. By Definition mixes simpler and more challenging words through the week.</p>
+    <ul>
+      <li>Play full-screen: on iPhone, tap Share, then Add to Home Screen. On Android, open the browser menu and choose Install app.</li>
+      <li>A new set appears every day at midnight, your time. Play one, some, all three, or none.</li>
+      <li>Help is always free. Clues, hints, and reveals don’t count against anything, and nothing is scored.</li>
+      <li>By Definition’s words are written with AI help and checked against Wiktionary; they haven’t yet been reviewed by a teacher or editor. Daily Logic and Make It Count are generated by a program and checked automatically: every grid has exactly one answer you can reach by reasoning, and every target can be reached.</li>
+    </ul>
+  </section>
+
+  <section class="text" id="privacy" aria-labelledby="privacy-h">
+    <h2 id="privacy-h">Privacy</h2>
+    <ul>
+      <li>No accounts, no ads, no tracking, and no cookies. Nothing you type or choose is sent anywhere.</li>
+      <li>To let you pick up where you left off, your browser keeps a small note for each puzzle you start: where you are in it and whether it’s finished. Notes older than two weeks are deleted automatically. No times, guesses, or mistakes are kept. It also remembers which puzzles you’ve opened before, so “How to play” only opens by itself the first time. If you choose to play Daily Logic with letters, it remembers that too.</li>
+      <li>Like any website, these pages reach you through a hosting service (Cloudflare), which handles basic connection details such as IP addresses to deliver them. We only look at how many times pages are visited.</li>
+    </ul>
+    <p><button type="button" id="clear">Clear puzzle notes on this device</button> <span id="clear-status" role="status"></span></p>
+  </section>
+</main>
+<footer class="foot">
+  <p>Free. <a href="https://github.com/ExtraCreditGames/daily-extra">Code you can check</a>. No ads. No accounts. No pressure.</p>
+  <p><a href="https://extracredit.games/"><img class="ec-badge" src="/icons/badge.png" alt="" width="20" height="20">From the makers of Extra Credit Games</a>, free games for curious students · <a href="https://extracredit.games/support/">Give a little extra</a></p>
+</footer>
+</body>
+</html>
