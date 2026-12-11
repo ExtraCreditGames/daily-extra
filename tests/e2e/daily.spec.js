@@ -29,7 +29,7 @@ test('word: a first-time visitor solves it by typing, and gets the word card and
   await expect(card).toContainText(p.pronunciation.plainLanguage);
   await expect(card).toContainText(p.examples[0]);
   await expect(page.locator('#closing-h')).toHaveText("That's your extra credit for today.");
-  await expect(page.locator('.closing')).toContainText('See you whenever curiosity brings you back.');
+  await expect(page.locator('.closing')).toContainText('New puzzles appear at midnight, your time.');
   await expect(page.locator('.closing')).not.toContainText('enough for today');
   await expect(page.getByRole('button', { name: /another|next|play again/i })).toHaveCount(0);
 });

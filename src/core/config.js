@@ -43,5 +43,5 @@ export const TYPES = Object.keys(PUZZLES);
 /** The puzzle types that are live on dailyextra.fun. */
 export const LIVE_TYPES = TYPES.filter(t => !PUZZLES[t].held);
 
-export const CLOSING = ["That's your extra credit for today.", 'See you whenever curiosity brings you back.'];
+export const CLOSING = ["That's your extra credit for today.", 'New puzzles appear at midnight, your time.'];
 export const MISSING = "There isn't a new puzzle here today. You're always welcome to explore the games from Extra Credit Games.";

@@ -55,7 +55,7 @@ export function page(type) {
   <div id="app"><p class="loading">Loading today's puzzle…</p></div>
 </main>
 <footer class="foot">
-  <p>Free. <a href="${COLLECTION.code}">Code you can check</a>. No ads. No accounts. No pressure.</p>
+  <p>The puzzles are free, with no ads and no accounts. <a href="${COLLECTION.code}">Code you can check</a>.</p>
   <p><a href="${COLLECTION.maker}"><img class="ec-badge" src="/icons/badge.png" alt="" width="20" height="20">From the makers of Extra Credit Games</a> · <a href="${COLLECTION.home}#about">About these puzzles</a> · <a href="${COLLECTION.home}#privacy">Privacy</a> · <a href="${COLLECTION.support}">Give a little extra</a></p>
 </footer>
 <div id="live" class="sr-only" aria-live="polite"></div>
