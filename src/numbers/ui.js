@@ -6,7 +6,7 @@ import * as N from './game.js';
 
 const OPS = ['+', '-', '*', '/'];
 const sym = (op) => OP_SYMBOLS[op];
-const WORDS = { 3: 'three', 4: 'four', 5: 'five', 6: 'six' };
+const WORDS = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six' };
 const stepText = (s) => `${s.a} ${sym(s.op)} ${s.b} = ${s.result}`;
 const spoken = (s) => `${s.a} ${OP_LABELS[s.op].toLowerCase().replace('subtract', 'minus').replace('add', 'plus').replace('multiply', 'times').replace('divide', 'divided by')} ${s.b} equals ${s.result}`;
 
@@ -141,7 +141,7 @@ startPage('numbers', (ctx) => {
   function otherWay() {
     changed(N.tryOtherWay(puzzle, state), state.goals.fewest
       ? `Now make ${puzzle.target} again, and use every number.`
-      : `Now make ${puzzle.target} in ${puzzle.shortest} moves.`);
+      : `Now make ${puzzle.target} in ${WORDS[puzzle.shortest] ?? puzzle.shortest} move${puzzle.shortest === 1 ? '' : 's'}.`);
     render('.num');
   }
 
