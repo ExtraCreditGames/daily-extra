@@ -159,7 +159,7 @@ test('dailyextra.fun: its own home, linking to Extra Credit and the shared suppo
   expect(await page.locator('.pcard').evaluateAll(as => as.map(a => a.getAttribute('href')))).toEqual(['/word/', '/logic/', '/numbers/']);
   await expect(page.locator('footer a[href="https://extracredit.games/"]')).toContainText('From the makers of Extra Credit Games');
   await expect(page.locator('footer a[href="https://extracredit.games/support/"]')).toHaveText('Give a little extra');
-  await expect(page.locator('footer a[href="https://github.com/ExtraCreditGames/daily-extra"]')).toHaveText('Code you can check');
+  await expect(page.locator('footer a[href="https://github.com/ExtraCreditGames/daily-extra"]')).toHaveText('The code is public');
   await expect(page.locator('footer')).not.toContainText(/open source|Source/i);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://dailyextra.fun/');
   expect(await page.locator('a[href^="/daily"], link[href^="/daily"], script[src^="/daily"]').count()).toBe(0);
@@ -170,7 +170,7 @@ test('dailyextra.fun: its own home, linking to Extra Credit and the shared suppo
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', `https://dailyextra.fun/${t}/`);
     await expect(page.locator('footer a[href="https://extracredit.games/"]')).toHaveCount(1);
     await expect(page.locator('footer a[href="https://extracredit.games/support/"]')).toHaveCount(1);
-    await expect(page.locator('footer a[href="https://github.com/ExtraCreditGames/daily-extra"]')).toHaveText('Code you can check');
+    await expect(page.locator('footer a[href="https://github.com/ExtraCreditGames/daily-extra"]')).toHaveText('The code is public');
     await expect(page.locator('footer')).not.toContainText(/open source/i);
   }
   const shared = await page.request.get('/icons/badge.png');
