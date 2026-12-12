@@ -4,6 +4,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PUZZLES, COLLECTION } from '../src/core/config.js';
+import { GAME_ICONS } from '../src/core/icons.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DESC = {
@@ -51,7 +52,7 @@ export function page(type) {
 <p class="note" id="newday" role="status" hidden></p>
 <p class="note" id="storage-note" hidden>This browser isn't saving progress, so the puzzle will start fresh if you leave the page. Everything else works.</p>
 <main id="main" tabindex="-1">
-  <h1>${P.name}</h1>
+  <h1><span class="gicon">${GAME_ICONS[type]}</span>${P.name}</h1>
   <div id="app"><p class="loading">Loading today's puzzle…</p></div>
 </main>
 <footer class="foot">

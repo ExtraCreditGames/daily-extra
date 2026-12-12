@@ -230,3 +230,13 @@ body.links .row { margin: 8px 0; }
 .wordlist li { margin: 2px 0; }
 .wordlist li a { font-weight: 700; color: var(--accent-text); }
 .wl-note { margin: 14px 0 0; color: var(--muted); font-size: .9rem; }
+
+/* Each game's color and icon: a band across the top of its page and a tile beside its title. */
+body.word { --game: #ff9a6b; } body.logic { --game: #5fd3c4; } body.numbers { --game: #c4a8ff; } body.links { --game: #9ad1a6; }
+body:is(.word, .logic, .numbers, .links) { border-top: 8px solid var(--game); }
+/* the band's 8px comes out of the header's top padding, so nothing below moves down */
+body:is(.word, .logic, .numbers) .top { padding-top: 14px; } body.links .top { padding-top: 4px; }
+/* sized to the title's text, so the icon never makes the title line taller */
+h1 .gicon { display: inline-grid; place-items: center; width: 1em; height: 1em; border-radius: .24em; background: var(--game); color: #012c43; vertical-align: -.12em; margin-right: .3em; line-height: 1; }
+h1 .gicon .gicon-svg { width: .68em; height: .68em; }
+.gicon-svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }

@@ -1172,3 +1172,40 @@ test('logic: the number pad turns gray in notes mode and back to black when note
   expect(await color()).toEqual(ink);
   expect(await axe(page)).toEqual([]);
 });
+
+const PUZZLE_NAMES = { word: 'By Definition', logic: 'Daily Logic', numbers: 'Make It Count', links: 'Same Difference' };
+const GAME_RGB = { word: [255, 154, 107], logic: [95, 211, 196], numbers: [196, 168, 255], links: [154, 209, 166] };
+
+test('each game page has a band and an icon in its own color; the title is still just its name', async ({ page }) => {
+  for (const t of Object.keys(GAME_RGB)) {
+    await open(page, t);
+    expect(await page.evaluate(() => getComputedStyle(document.body).borderTopColor), t).toBe(`rgb(${GAME_RGB[t].join(', ')})`);
+    await expect(page.locator('h1 .gicon svg[aria-hidden="true"]')).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(PUZZLE_NAMES[t]);
+  }
+  await open(page, 'word');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect(await axe(page)).toEqual([]);
+});
+
+test('game titles keep the icon beside the name on a 320px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const t of ['word', 'logic', 'numbers']) {
+    await open(page, t);
+    const same = await page.locator('h1').evaluate(h => h.querySelector('.gicon').getBoundingClientRect().top - h.getBoundingClientRect().top < 10);
+    expect(same, t).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), t).toBeLessThanOrEqual(320);
+  }
+});
+
+test('home cards each have a stripe and an icon in their game color, and keep their names', async ({ page }) => {
+  await page.goto('/');
+  for (const t of ['word', 'logic', 'numbers']) {
+    const card = page.locator(`.pcard[data-type="${t}"]`);
+    expect(await card.evaluate(e => getComputedStyle(e).borderLeftColor), t).toBe(`rgb(${GAME_RGB[t].join(', ')})`);
+    expect(await card.evaluate(e => parseFloat(getComputedStyle(e).borderLeftWidth)), t).toBe(8);
+    await expect(card.locator('.gicon svg[aria-hidden="true"]')).toHaveCount(1);
+    await expect(card).toHaveAccessibleName(new RegExp(`^${PUZZLE_NAMES[t]}`));
+  }
+  expect(await axe(page)).toEqual([]);
+});

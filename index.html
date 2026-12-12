@@ -33,7 +33,10 @@
   .home h1 { font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.05; letter-spacing: -.035em; margin: 18px 0 8px; color: #fff; }
   .home .kicker { color: #d6e2e9; margin: 0; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 22px; }
-  .pcard { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; background: #0d3d57; border: 2px solid #3d6680; color: #fff; text-decoration: none; }
+  .pcard { display: flex; flex-direction: row; gap: 12px; padding: 14px 16px 16px 12px; background: #0d3d57; border: 2px solid #3d6680; border-left: 8px solid var(--game); color: #fff; text-decoration: none; }
+  .pcard[data-type="word"] { --game: #ff9a6b; } .pcard[data-type="logic"] { --game: #5fd3c4; } .pcard[data-type="numbers"] { --game: #c4a8ff; } .pcard[data-type="links"] { --game: #9ad1a6; }
+  .pcard .txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+  .pcard .gicon { flex: none; width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; color: var(--game); background: color-mix(in srgb, var(--game) 16%, transparent); }
   .pcard:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 #fcd257; }
   @media (prefers-reduced-motion: reduce) { .pcard:hover { transform: none; } }
   .pcard .name { font-size: 1.3rem; font-weight: 900; letter-spacing: -.03em; color: #fcd257; }
@@ -64,9 +67,9 @@
   <h1>Little puzzles for curious minds of all ages.</h1>
   <p class="kicker">A few minutes a day. New puzzles at midnight, your time.</p>
   <div class="cards">
-    <a class="pcard" href="/word/" data-type="word"><span class="name">By Definition</span><span class="desc">Discover an interesting word.</span><span class="state"></span></a>
-    <a class="pcard" href="/logic/" data-type="logic"><span class="name">Daily Logic</span><span class="desc">Give your deductive reasoning a little exercise.</span><span class="desc">Play with numbers or letters.</span><span class="state"></span></a>
-    <a class="pcard" href="/numbers/" data-type="numbers"><span class="name">Make It Count</span><span class="desc">Find a clever way to reach today’s number.</span><span class="state"></span></a>
+    <a class="pcard" href="/word/" data-type="word"><span class="gicon"><svg class="gicon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 19 7 5l4.5 14M4.1 14h5.8"/><circle cx="17" cy="15.5" r="3.6"/><path d="M20.6 11.6V19"/></svg></span><span class="txt"><span class="name">By Definition</span><span class="desc">Discover an interesting word.</span><span class="state"></span></span></a>
+    <a class="pcard" href="/logic/" data-type="logic"><span class="gicon"><svg class="gicon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M12 4v16M3 9.3h18M3 14.6h18"/><path d="M6.5 11.9h2M15 6.6h2.5"/></svg></span><span class="txt"><span class="name">Daily Logic</span><span class="desc">Give your deductive reasoning a little exercise.</span><span class="desc">Play with numbers or letters.</span><span class="state"></span></span></a>
+    <a class="pcard" href="/numbers/" data-type="numbers"><span class="gicon"><svg class="gicon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="4" width="7" height="7" rx="1.5"/><rect x="14.5" y="4" width="7" height="7" rx="1.5"/><path d="M6 15.5v5M3.5 18h5M14.5 16.5h7M14.5 19.5h7"/></svg></span><span class="txt"><span class="name">Make It Count</span><span class="desc">Find a clever way to reach today’s number.</span><span class="state"></span></span></a>
   </div>
 
   <section class="text" id="about" aria-labelledby="about-h">

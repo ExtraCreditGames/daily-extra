@@ -5,6 +5,8 @@ import { createStore, restore, STORE_KEY, KEEP_DAYS } from '../../src/core/store
 import { loadPuzzle, checkPuzzle } from '../../src/core/content.js';
 import { shareText, share } from '../../src/core/share.js';
 import { PUZZLES } from '../../src/core/config.js';
+import { GAME_ICONS, GAME_COLORS } from '../../src/core/icons.js';
+import { readFileSync } from 'node:fs';
 
 const mem = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), m }; };
 
@@ -233,4 +235,20 @@ test('store: remembers how Daily Logic is played, and nothing else', () => {
 test('no puzzle type keeps a first date or number any more', () => {
   for (const p of Object.values(PUZZLES)) assert.equal(p.firstDate, undefined);
   assert.equal(PUZZLES.links.name, 'Same Difference');
+});
+
+test('each game has a color and a decorative icon', () => {
+  for (const t of ['word', 'logic', 'numbers', 'links']) {
+    assert.match(GAME_COLORS[t], /^#[0-9a-f]{6}$/);
+    assert.match(GAME_ICONS[t], /^<svg [^>]*viewBox="0 0 24 24"[^>]*aria-hidden="true"[^>]*focusable="false"/);
+  }
+  assert.deepEqual(GAME_COLORS, { word: '#ff9a6b', logic: '#5fd3c4', numbers: '#c4a8ff', links: '#9ad1a6' });
+});
+
+test('the home page cards use exactly the shared icons', () => {
+  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  for (const t of ['word', 'logic', 'numbers']) {
+    const card = html.match(new RegExp(`<a class="pcard" href="/${t}/"[\\s\\S]*?</a>`))[0];
+    assert.ok(card.includes(GAME_ICONS[t]), t);
+  }
 });
