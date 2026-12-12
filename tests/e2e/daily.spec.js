@@ -1107,10 +1107,68 @@ test('word: the card says "Hear it:" under "Say it:", with a speaker icon to tap
   const hear = page.locator('.card p.hear');
   await expect(hear).toHaveCount(1);
   expect((await hear.innerText()).trim()).toMatch(/^Hear it:/);
-  const [sayBox, hearBox] = [await page.locator('.card p.say').boundingBox(), await hear.boundingBox()];
-  expect(hearBox.y).toBeGreaterThanOrEqual(sayBox.y + sayBox.height - 1);           // its own line, under Say it
+  // measured in one frame, so the scroll to the card can't skew it
+  expect(await page.locator('.card').evaluate(c => { const [s, h] = ['p.say', 'p.hear'].map(q => c.querySelector(q).getBoundingClientRect()); return h.top >= s.bottom - 1; })).toBe(true); // its own line, under Say it
   const speaker = hear.getByRole('button', { name: /^Hear it: / });
   await expect(speaker.locator('svg')).toHaveCount(1);
   expect(await speaker.evaluate(e => { const c = getComputedStyle(e); return [c.borderTopStyle, c.backgroundColor]; })).toEqual(['none', 'rgba(0, 0, 0, 0)']);
   const box = await speaker.boundingBox(); expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44);
+});
+
+test('logic: placing a number clears it from notes it rules out; Undo brings those notes back', async ({ page, request }) => {
+  const p = await puzzleFor(request, 'logic');
+  await fresh(page); await open(page, 'logic');
+  const empties = p.givens.map((v, i) => (v ? -1 : i)).filter(i => i >= 0);
+  const row = (i) => Math.floor(i / 6), col = (i) => i % 6, reg = (i) => Math.floor(row(i) / 2) * 2 + Math.floor(col(i) / 3);
+  const target = empties[0];
+  const peer = empties.find(i => i !== target && (row(i) === row(target) || col(i) === col(target) || reg(i) === reg(target)));
+  const other = empties.find(i => row(i) !== row(target) && col(i) !== col(target) && reg(i) !== reg(target));
+  const d = String(p.solution[target]);
+  const cell = (i) => page.locator(`.cell[data-i="${i}"]`);
+  await page.getByRole('button', { name: 'Notes: off' }).click();
+  for (const i of [peer, other]) { await cell(i).click(); await page.keyboard.press(d); }
+  await expect(cell(peer)).toHaveAttribute('aria-label', new RegExp(`notes [^,]*${d}`));
+  await page.getByRole('button', { name: 'Notes: on' }).click();
+  await cell(target).click(); await page.keyboard.press(d);
+  await expect(cell(target)).toHaveText(d);
+  await expect(cell(peer)).not.toHaveAttribute('aria-label', /notes/);           // ruled out: cleared
+  await expect(cell(other)).toHaveAttribute('aria-label', new RegExp(`notes [^,]*${d}`)); // unrelated: kept
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(cell(target)).toHaveText('');
+  await expect(cell(peer)).toHaveAttribute('aria-label', new RegExp(`notes [^,]*${d}`)); // back again
+});
+
+for (const mode of ['numbers', 'letters']) {
+  test(`logic (${mode}): choosing a square with a ${mode === 'numbers' ? 'number' : 'letter'} in it makes that ${mode === 'numbers' ? 'number' : 'letter'} bold in the notes`, async ({ page, request }) => {
+    const p = await puzzleFor(request, 'logic');
+    await fresh(page); await open(page, 'logic');
+    if (mode === 'letters') { await page.goto(`/logic/?date=${DAY}&letters`); await expect(page.locator('#app .loading')).toHaveCount(0); }
+    const key = (d) => (mode === 'letters' ? LETTER[d].toLowerCase() : String(d));
+    const given = p.givens.findIndex(v => v);
+    const g = p.givens[given];
+    const empties = p.givens.map((v, i) => (v ? -1 : i)).filter(i => i >= 0);
+    const [a, b] = empties;
+    const cell = (i) => page.locator(`.cell[data-i="${i}"]`);
+    await page.getByRole('button', { name: 'Notes: off' }).click();
+    await cell(a).click(); await page.keyboard.press(key(g)); await page.keyboard.press(key(g === 1 ? 2 : 1));
+    const bold = () => cell(a).locator('.notes span.match');
+    await cell(given).click();
+    await expect(bold()).toHaveCount(1);
+    expect(await bold().evaluate(e => Number(getComputedStyle(e).fontWeight))).toBeGreaterThanOrEqual(800);
+    await cell(b).click();                       // a different, empty square: back to normal
+    await expect(bold()).toHaveCount(0);
+  });
+}
+
+test('logic: the number pad turns gray in notes mode and back to black when notes are off', async ({ page }) => {
+  await fresh(page); await open(page, 'logic');
+  const color = () => page.locator('.pad button').first().evaluate(e => getComputedStyle(e).color);
+  const ink = await color();
+  await page.getByRole('button', { name: 'Notes: off' }).click();
+  const gray = await color();
+  expect(gray).not.toEqual(ink);
+  expect(await page.locator('.pad').getAttribute('class')).toContain('notes-mode');
+  await page.getByRole('button', { name: 'Notes: on' }).click();
+  expect(await color()).toEqual(ink);
+  expect(await axe(page)).toEqual([]);
 });

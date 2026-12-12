@@ -55,6 +55,13 @@ for (let i = 0; i < CELL_COUNT; i++) {
 /** The 12 other cells sharing a row, column or region with cell i (sorted). */
 export const peers = (i) => PEERS[i].slice();
 
+/** Notes after placing d in square i: d is removed from every square in the same row, column, and region. */
+export function clearPeerNotes(notes, i, d) {
+  const out = notes.slice();
+  for (const p of PEERS[i]) out[p] &= ~(1 << d);
+  return out;
+}
+
 /** Units ({kind,index}) that contain both cells a and b. */
 function sharedUnits(a, b) {
   return KINDS.filter((k) => unitIndexOf(k, a) === unitIndexOf(k, b)).map((kind) => ({ kind, index: unitIndexOf(kind, a) }));

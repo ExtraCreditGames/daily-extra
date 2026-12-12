@@ -149,8 +149,10 @@ body.word main { touch-action: manipulation; } /* no double-tap zoom anywhere in
 .cell.conflict { color: var(--warn); text-decoration: underline wavy; text-decoration-thickness: 2px; }
 .cell .notes { position: absolute; inset: 2px; display: grid; grid-template-columns: repeat(3, 1fr); font-size: calc(var(--c) * .2); font-weight: 600; color: var(--muted); line-height: 1; }
 .cell .notes span { display: flex; align-items: center; justify-content: center; }
+.cell .notes span.match { font-weight: 900; color: var(--ink); }
 .pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 360px; }
 .pad button { font-size: 1.2rem; padding: 6px 0; }
+.pad.notes-mode button { color: var(--muted); font-weight: 600; } /* notes mode: the pad looks like the notes it writes */
 .toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 /* Daily Logic's "Play with" switch. Both halves keep one width and weight, so switching never moves anything. */
 .modes { display: flex; align-items: center; gap: 10px; margin: -6px 0 16px; }

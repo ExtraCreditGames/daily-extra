@@ -2,7 +2,7 @@
 // Played with numbers or letters (A E I O U Y); the grid and saved progress always hold 1 to 6.
 import { startPage, howToPlay } from '../core/page.js';
 import { $, h, announce } from '../core/dom.js';
-import { rowOf, colOf, regionOf, conflicts, isComplete, nextHint } from './sudoku.js';
+import { rowOf, colOf, regionOf, conflicts, isComplete, nextHint, clearPeerNotes } from './sudoku.js';
 import { symbolsFor, translateInsight } from './symbols.js';
 
 const N = 36;
@@ -43,7 +43,7 @@ startPage('logic', (ctx) => {
   const help = howToPlay(ctx, 'How to play',
     h('p', { text: 'Choose a square, then a number or letter. Arrow keys move around the grid; type to fill, 0 or Backspace to erase, N to switch notes on or off.' }),
     h('p', { text: 'You can play with numbers or letters. The puzzle is the same either way, and you can switch at any time.' }),
-          h('p', { text: 'Notes let you jot down what a square might be. Hints explain the reasoning one step at a time, and you decide whether to use them. Mistakes are never counted.' }));
+          h('p', { text: 'Notes let you jot down what a square might be. When you place a number or letter, it disappears from the notes in its row, column, and region, and Undo brings them back. Hints explain the reasoning one step at a time, and you decide whether to use them. Mistakes are never counted.' }));
 
   function fresh() { return { givens: givens.slice(), grid: givens.slice(), notes: Array(N).fill(0), history: [], showConflicts: true, status: 'in-progress', finish: null }; }
   function revive(s) {
@@ -79,7 +79,8 @@ startPage('logic', (ctx) => {
       render('sel'); announce(message); return;
     }
     const grid = state.grid.slice(); grid[sel] = d;
-    const notes = state.notes.slice(); if (d || !state.grid[sel]) notes[sel] = 0; // erasing an empty square clears its notes
+    // A placed number clears itself from the notes in its row, column, and region; Undo restores them (commit saves the old notes).
+    const notes = d ? clearPeerNotes(state.notes, sel, d) : state.notes.slice(); if (d || !state.grid[sel]) notes[sel] = 0; // erasing an empty square clears its notes
     if (grid[sel] === state.grid[sel] && notes[sel] === state.notes[sel]) return; // nothing changed: no empty undo step
     commit({ grid, notes });
     announce(d ? `${S.sym(d)} in row ${rowOf(sel) + 1}, column ${colOf(sel) + 1}` : 'Cleared');
@@ -127,6 +128,7 @@ startPage('logic', (ctx) => {
     const done = state.status === 'completed';
     const bad = new Set(state.showConflicts ? conflicts(state.grid) : []);
     const hl = new Set(hintOut?.kind === 'step' ? [...(hintOut.unitCells || []), ...(hintStage >= 2 ? hintOut.because || [] : [])] : hintOut?.kind === 'mistake' ? hintOut.cells : []);
+    const focusVal = sel >= 0 ? state.grid[sel] : 0; // a chosen square with a value: that value stands out in every note
     const peer = (i) => sel >= 0 && i !== sel && (rowOf(i) === rowOf(sel) || colOf(i) === colOf(sel) || regionOf(i) === regionOf(sel));
     const grid = h('div', { class: 'sudoku', role: 'grid', 'aria-label': 'Sudoku grid, 6 by 6', id: 'grid' },
       ...[0, 1, 2, 3, 4, 5].map(r => h('div', { role: 'row', style: { display: 'contents' } },
@@ -134,7 +136,7 @@ startPage('logic', (ctx) => {
           const i = r * 6 + c, v = state.grid[i];
           const cls = ['cell', givens[i] && 'given', c === 2 && 'rb', r % 2 === 1 && r < 5 && 'bb', i === sel && 'sel', peer(i) && 'peer',
             hl.has(i) && 'hint', hintOut?.kind === 'step' && hintOut.cell === i && 'hint-main', bad.has(i) && 'conflict'].filter(Boolean).join(' ');
-          const notes = !v && state.notes[i] ? h('span', { class: 'notes', 'aria-hidden': 'true' }, ...[1, 2, 3, 4, 5, 6].map(d => h('span', { text: state.notes[i] & (1 << d) ? S.sym(d) : '' }))) : null;
+          const notes = !v && state.notes[i] ? h('span', { class: 'notes', 'aria-hidden': 'true' }, ...[1, 2, 3, 4, 5, 6].map(d => { const on = state.notes[i] & (1 << d); return h('span', { class: on && d === focusVal ? 'match' : null, text: on ? S.sym(d) : '' }); })) : null;
           return h('button', { type: 'button', role: 'gridcell', class: cls, 'data-i': i, tabindex: i === sel ? '0' : '-1', 'aria-selected': i === sel ? 'true' : 'false', 'aria-label': cellLabel(i) + (bad.has(i) ? ', clashes with another' : ''), onclick: () => { sel = i; render('sel'); } }, v ? S.sym(v) : '', notes);
         }))));
     const nodes = [
@@ -152,7 +154,7 @@ startPage('logic', (ctx) => {
     ];
     if (!done) {
       nodes.push(
-        h('div', { class: 'pad', role: 'group', 'aria-label': S.mode === 'letters' ? 'Letters' : 'Numbers' },
+        h('div', { class: pencil ? 'pad notes-mode' : 'pad', role: 'group', 'aria-label': S.mode === 'letters' ? 'Letters' : 'Numbers' },
           ...[1, 2, 3, 4, 5, 6].map(d => {
             const done6 = usedUp(d);
             return h('button', { type: 'button', 'data-d': d, disabled: done6, 'aria-label': done6 ? `${S.sym(d)}, all six placed` : `${pencil ? 'Note' : 'Enter'} ${S.sym(d)}`, onclick: () => enter(d) }, S.sym(d));

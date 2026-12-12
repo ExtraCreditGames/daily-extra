@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   SIZE,
+  clearPeerNotes,
   rowOf,
   colOf,
   regionOf,
@@ -288,4 +289,20 @@ test('hint lists use the serial (Oxford) comma', () => {
   assert.equal(listAnd([1, 3]), '1 and 3');
   assert.equal(listAnd([1, 3, 4]), '1, 3, and 4');
   assert.equal(listAnd(['Row 1', 'column 2', 'the top-left box']), 'Row 1, column 2, and the top-left box');
+});
+
+test('placing a number clears it from the notes of every square it rules out, and nowhere else', () => {
+  const notes = Array(36).fill(0);
+  const bit = (d) => 1 << d;
+  notes[1] = bit(4) | bit(2);   // same row as square 0
+  notes[12] = bit(4);           // same column
+  notes[7] = bit(4);            // same 2x3 region
+  notes[35] = bit(4);           // unrelated square: keeps its note
+  notes[0] = bit(4);            // the square itself is handled by the caller
+  const out = clearPeerNotes(notes, 0, 4);
+  assert.equal(out[1], bit(2));
+  assert.equal(out[12], 0);
+  assert.equal(out[7], 0);
+  assert.equal(out[35], bit(4));
+  assert.equal(notes[1], bit(4) | bit(2), 'the original notes are not changed');
 });
