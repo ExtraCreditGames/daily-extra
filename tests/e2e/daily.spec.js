@@ -1209,3 +1209,8 @@ test('home cards each have a stripe and an icon in their game color, and keep th
   }
   expect(await axe(page)).toEqual([]);
 });
+
+test('privacy says clearing browser data clears progress and brings How to play back', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#privacy')).toContainText('Clearing your browser’s history or site data also clears your progress and settings in these puzzles, and the How to play instructions will show again.');
+});
