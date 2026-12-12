@@ -21,7 +21,7 @@ startPage('links', (ctx) => {
 
   const help = howToPlay(ctx, 'How to play',
     h('p', { text: `Today's word is at the top. Five words in the grid mean the same as it, and five mean the opposite. The other fifteen are close, but not quite. Tap five words that go together; when they're a set, they stay highlighted. Tap a word again to take it out.` }),
-    h('p', { text: 'Not sure what a word means? Turn on "Look up a word" and tap it to open a dictionary in a new tab. Your puzzle stays as it is. Help is always free. Mistakes never count against you.' }));
+    h('p', { text: 'Not sure what a word means? Turn on "Look up a word" and tap it to open a dictionary in a new tab. Your puzzle stays as it is. Mistakes never count against you, and neither does using help.' }));
 
   function revive(s) {
     if (!s || !Array.isArray(s.selected) || !Array.isArray(s.found) || !Array.isArray(s.shown)) return null;
@@ -105,7 +105,7 @@ startPage('links', (ctx) => {
         h('div', { class: 'row' },
           h('button', { type: 'button', id: 'deselect', disabled: !state.selected.length, onclick: () => { const first = state.selected[0]; act({ ...state, selected: [] }, HINT); focusTile(first ?? 0); }, text: 'Deselect all' }),
           h('button', { type: 'button', id: 'restart', onclick: () => act(G.fresh(), 'Back to the start.', '#restart'), text: 'Start over' })),
-        h('div', { class: 'row', role: 'group', 'aria-label': 'Help (always free)' },
+        h('div', { class: 'row', role: 'group', 'aria-label': 'Help' },
           h('button', { type: 'button', id: 'lookup', class: 'toggle', 'aria-pressed': String(lookup),
             onclick: () => { lookup = !lookup; message = lookup ? 'Tap a word to open it in a dictionary.' : HINT; render('#lookup'); announce(message); }, text: lookup ? 'Look up a word: on' : 'Look up a word: off' }),
           h('button', { type: 'button', id: 'show-syn', disabled: state.found.includes('synonyms'), onclick: () => showHelp('synonyms'), text: 'Show a synonym' }),

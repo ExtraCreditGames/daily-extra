@@ -164,3 +164,12 @@ test('reveal a letter on a fully correct (unchecked) word finishes it', () => {
   assert.equal(r.state.status, 'completed');
   assert.equal(r.state.finish, 'solved');
 });
+
+test('bank spots keep every tile in place; used ones are marked, even after a shuffle', () => {
+  let s = G.place(puzzle, G.createState(puzzle), 2);
+  assert.deepEqual(G.bankSpots(puzzle, s).map(x => x.id), s.order);
+  assert.deepEqual(G.bankSpots(puzzle, s).filter(x => x.used).map(x => x.id), [2]);
+  s = G.shuffleBank(puzzle, s, () => 0.3);
+  assert.deepEqual([...G.bankSpots(puzzle, s).map(x => x.id)].sort(), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(G.bankSpots(puzzle, s).filter(x => x.used).map(x => x.id), [2]);
+});

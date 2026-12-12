@@ -34,7 +34,7 @@ startPage('numbers', (ctx) => {
               : [h('li', { text: 'Use each number at most once. You don’t have to use them all.' })]),
             h('li', { text: 'Every answer along the way must be a whole number, zero or more: no fractions, no negatives.' }),
             h('li', { text: 'No joining digits together (1 and 2 can’t make 12), and no powers or roots.' }),
-            h('li', { text: 'Undo and hints are free. There is no timer.' })));
+            h('li', { text: 'Undo and hints don’t count against you. There is no timer.' })));
 
   function changed(next, msg = '') {
     state = next; first = null; op = null; hintLevel = 0; hintOut = null; hintGoal = null; givingUp = false; message = msg; save();
@@ -112,7 +112,7 @@ startPage('numbers', (ctx) => {
         h('div', { class: 'row' },
           h('button', { type: 'button', id: 'undo', disabled: !state.history.length, onclick: () => { changed(N.undo(puzzle, state), 'Undone.'); render('#undo'); }, text: 'Undo' }),
           h('button', { type: 'button', id: 'reset', disabled: !state.history.length && first === null, onclick: () => { changed(N.reset(puzzle, state), 'Back to the starting numbers.'); render('#reset'); }, text: 'Start over' })),
-        h('div', { class: 'row', role: 'group', 'aria-label': 'Help (always free)' }, ...hintButtons()),
+        h('div', { class: 'row', role: 'group', 'aria-label': 'Help' }, ...hintButtons()),
         hintOut ? h('div', { class: 'panel hintbox', id: 'hint-text' }, h('span', { class: 'label', text: hintLabel() }), h('p', { text: hintOut.text ?? '' }),
           hintOut.steps ? h('ol', {}, ...hintOut.steps.map(s => h('li', { text: stepText(s) }))) : null) : null,
         givingUp

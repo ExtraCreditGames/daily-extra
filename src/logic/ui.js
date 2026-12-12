@@ -162,7 +162,7 @@ startPage('logic', (ctx) => {
           h('button', { type: 'button', id: 'pencil', class: 'toggle', 'aria-pressed': String(pencil), onclick: () => { pencil = !pencil; render('#pencil'); }, text: pencil ? 'Notes: on' : 'Notes: off' }),
           h('button', { type: 'button', id: 'undo', disabled: !state.history.length, onclick: undo, text: 'Undo' }),
           h('button', { type: 'button', id: 'restart', onclick: restart, text: 'Start over' })),
-        h('div', { class: 'row', role: 'group', 'aria-label': 'Help (always free)' },
+        h('div', { class: 'row', role: 'group', 'aria-label': 'Help' },
           h('button', { type: 'button', id: 'hint', onclick: hint, text: hintOut?.kind === 'step' && hintStage < 3 ? 'Explain more' : 'Hint' }),
           h('button', { type: 'button', id: 'conflicts', class: 'toggle', 'aria-pressed': String(state.showConflicts), onclick: () => { state.showConflicts = !state.showConflicts; save(); render('#conflicts'); }, text: state.showConflicts ? 'Show clashes: on' : 'Show clashes: off' }),
           h('button', { type: 'button', id: 'reveal', onclick: reveal, text: 'Show the solution' })),

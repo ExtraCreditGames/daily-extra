@@ -53,6 +53,102 @@ test('word: tapping letters, clues, a wrong check that costs nothing, then a cor
   await expect(page.locator('.card .finish')).toContainText('Solved');
 });
 
+test('word: placing a letter leaves an empty spot, and no other letter moves', async ({ page }) => {
+  await fresh(page); await open(page, 'word');
+  const boxes = async () => page.locator('.bank > *').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.x + scrollX), Math.round(r.y + scrollY)]; }));
+  const before = await boxes();
+  await page.locator('.bank .letter').nth(1).click();
+  expect(await boxes()).toEqual(before);
+  await expect(page.locator('.bank .spot')).toHaveCount(1);
+  const placed = (await page.locator('.slot[data-i="0"]').innerText()).trim();
+  await expect(page.locator('.bank .spot')).toHaveText(placed); // a faint trace of the letter stays
+  await page.locator('.bank .spot').click({ force: true }); // a repeat tap on the empty spot
+  await expect(page.locator('.slot.filled')).toHaveCount(1);
+});
+
+test('word: Undo takes back the last move, one at a time: placing, swapping, and clearing', async ({ page, request }) => {
+  const p = await puzzleFor(request, 'word');
+  await fresh(page); await open(page, 'word');
+  const undo = page.getByRole('button', { name: 'Undo' });
+  await expect(undo).toBeDisabled();                                   // nothing to undo yet
+  await page.locator('h1').click(); await page.keyboard.type(p.word.slice(0, 2));
+  await page.locator('.slot[data-i="0"]').click(); await page.locator('.slot[data-i="1"]').click(); // swap
+  await expect(page.locator('.slot[data-i="0"]')).toHaveText(p.word[1].toUpperCase());
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page.locator('.slot.filled')).toHaveCount(0);
+  await undo.click();                                                  // the clear
+  await expect(page.locator('.slot[data-i="0"]')).toHaveText(p.word[1].toUpperCase());
+  await undo.click();                                                  // the swap
+  await expect(page.locator('.slot[data-i="0"]')).toHaveText(p.word[0].toUpperCase());
+  await undo.click();                                                  // the second letter
+  await expect(page.locator('.slot[data-i="1"]')).toHaveText('');
+  await expect(page.locator('.bank .spot')).toHaveCount(1);
+  await undo.click(); await expect(undo).toBeDisabled();
+});
+
+test('word: Undo never takes back a revealed letter or a clue', async ({ page, request }) => {
+  const p = await puzzleFor(request, 'word');
+  await fresh(page); await open(page, 'word');
+  await page.locator('h1').click(); await page.keyboard.type(p.word[0]);
+  await page.getByRole('button', { name: 'Another clue' }).click();
+  await page.getByRole('button', { name: 'Reveal a letter' }).click();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled(); // moves before a reveal can't be undone past it
+  await page.locator('.bank .letter').first().click();
+  await page.getByRole('button', { name: 'Undo' }).click();                 // undoes only that letter
+  await expect(page.locator('.slot.locked')).toHaveCount(1);
+  await expect(page.locator('.clues li')).toHaveCount(1);
+});
+
+test('word: Tab skips empty spots, and focus moves to the next letter after placing one', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari tabs only to links by default');
+  await fresh(page); await open(page, 'word');
+  await page.locator('.bank .letter').first().focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.bank .letter').first()).toBeFocused();
+  expect(await page.locator('.bank .spot').evaluateAll(s => s.length === 1 && s.every(x => x.tabIndex < 0 && x.getAttribute('aria-hidden') === 'true'))).toBe(true);
+});
+
+for (const day of [DAY, LONG_WORD_DAY]) {
+  test(`word: big, spaced keys in balanced rows on an iPhone XR (${day})`, async ({ page, request }) => {
+    const len = (await puzzleFor(request, 'word', day)).word.length;
+    await page.setViewportSize({ width: 414, height: 896 });
+    await fresh(page); await open(page, 'word', day);
+    const r = await page.locator('.bank > *').evaluateAll(els => els.map(e => e.getBoundingClientRect().toJSON()));
+    for (const b of r) { expect(b.width).toBeGreaterThanOrEqual(77); expect(b.height).toBeGreaterThanOrEqual(76); } // tremor can be up and down too
+    const rows = [...new Set(r.map(b => Math.round(b.y)))].map(y => r.filter(b => Math.round(b.y) === y));
+    expect(rows.length).toBe(Math.ceil(len / 4));
+    expect(Math.max(...rows.map(x => x.length)) - Math.min(...rows.map(x => x.length))).toBeLessThanOrEqual(1);
+    for (const row of rows) for (let k = 1; k < row.length; k++) expect(row[k].x - (row[k - 1].x + row[k - 1].width)).toBeGreaterThanOrEqual(19);
+  });
+}
+
+test('word: the answer stays on one line, even the longest word on a small phone', async ({ page }) => {
+  for (const width of [320, 375, 414]) {
+    await page.setViewportSize({ width, height: 740 });
+    await open(page, 'word', LONG_WORD_DAY);
+    expect(new Set(await page.locator('.slot').evaluateAll(s => s.map(x => Math.round(x.getBoundingClientRect().y)))).size, `${width}`).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}`).toBeLessThanOrEqual(width);
+    expect(Math.min(...await page.locator('.bank .letter').evaluateAll(s => s.map(x => x.getBoundingClientRect().width))), `${width}`).toBeGreaterThanOrEqual(64);
+  }
+});
+
+test('touch: no double-tap zoom or text selection on letters; hover lift only for a mouse', async ({ page }) => {
+  await open(page, 'word');
+  for (const sel of ['.bank .letter', '.slot']) {
+    const st = await page.locator(sel).first().evaluate(e => { const c = getComputedStyle(e); return { ta: c.touchAction, us: c.userSelect || c.webkitUserSelect }; });
+    expect(st, sel).toEqual({ ta: 'manipulation', us: 'none' });
+  }
+  // a quick double tap in a gap or on a button must not zoom the page either
+  expect(await page.locator('main').evaluate(e => getComputedStyle(e).touchAction)).toBe('manipulation');
+  const where = await page.evaluate(() => {
+    const out = [];
+    const walk = (rules, media) => { for (const r of rules) { if (r.cssRules && r.conditionText !== undefined) walk(r.cssRules, r.conditionText); else if (r.selectorText === 'button:hover:not(:disabled)' && /transform: translate/.test(r.cssText)) out.push(media || 'top-level'); } };
+    for (const s of document.styleSheets) walk(s.cssRules, null);
+    return out;
+  });
+  expect(where).toEqual(['(hover: hover) and (pointer: fine)']);
+});
+
 test('word: swapping two placed letters, and sending one back', async ({ page, request }) => {
   const p = await puzzleFor(request, 'word');
   await fresh(page); await open(page, 'word');
@@ -866,7 +962,7 @@ test('links: keyboard focus stays on the grid after finding a set, and arrows sk
 
 test('links: How to play says plainly that mistakes never count', async ({ page }) => {
   await fresh(page); await openLinks(page, { seenHelp: false });
-  await expect(page.locator('details.rules')).toContainText(/(^|\. )Mistakes never count against you\./);
+  await expect(page.locator('details.rules')).toContainText(/(^|\. )Mistakes never count against you, and neither does using help\./);
 });
 
 test('links: a day before its first puzzle is a calm missing message', async ({ page }) => {
@@ -965,4 +1061,56 @@ test('phone: each puzzle\'s main controls fit a 390×664 screen with the browser
     const bottom = await page.locator(sel).first().evaluate(el => el.getBoundingClientRect().bottom);
     expect(bottom, t).toBeLessThanOrEqual(664);
   }
+});
+
+test('help is never described as "free": it just doesn’t count against you', async ({ page }) => {
+  for (const t of ['word', 'logic', 'numbers', 'links']) {
+    await open(page, t);
+    expect(await page.locator('#app').evaluate(e => e.outerHTML), t).not.toMatch(/\bfree\b/i);
+  }
+  await page.goto('/');
+  expect(await page.locator('main').innerText()).not.toMatch(/always free/i);
+});
+
+test('word: Hear it speaks the word in US English, without a stop call that iPhone Safari can trip on', async ({ page, request, browserName }) => {
+  test.skip(browserName === 'webkit', 'Playwright’s WebKit has no speech voices');
+  const p = await puzzleFor(request, 'word');
+  await page.addInitScript(() => { window.__calls = []; const s = window.speechSynthesis;
+    s.speak = (u) => window.__calls.push(['speak', u.text, u.lang]); s.cancel = () => window.__calls.push(['cancel']); });
+  await fresh(page); await open(page, 'word');
+  await page.getByRole('button', { name: 'Reveal the word' }).click(); await page.getByRole('button', { name: 'Show it' }).click();
+  await page.getByRole('button', { name: /Hear it/ }).click();
+  expect(await page.evaluate(() => window.__calls)).toEqual([['speak', p.word, 'en-US']]);
+});
+
+test('word: on a phone, a small info button next to Hear it explains the silent switch', async ({ page, isMobile }) => {
+  await fresh(page); await open(page, 'word');
+  await page.getByRole('button', { name: 'Reveal the word' }).click(); await page.getByRole('button', { name: 'Show it' }).click();
+  const info = page.getByRole('button', { name: 'About the sound' });
+  if (!isMobile) { await expect(info).toHaveCount(0); return; }
+  await expect(info).toHaveAttribute('aria-expanded', 'false');
+  // measured in one frame, so a scroll in progress can't skew it
+  const gap = await page.locator('.card .hear').evaluate(e => { const [h, i] = [...e.children].map(x => x.getBoundingClientRect()); return Math.abs((h.top + h.height / 2) - (i.top + i.height / 2)); });
+  expect(gap).toBeLessThan(4); // right next to Hear it, same line
+  await info.click();
+  await expect(info).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#sound-note')).toHaveText('If your phone is set to silent, the word won’t play.');
+  const box = await info.boundingBox(); expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(await info.evaluate(e => { const c = getComputedStyle(e); return [c.borderTopStyle, c.backgroundColor, c.boxShadow]; })).toEqual(['none', 'rgba(0, 0, 0, 0)', 'none']); // just the circled i, no box
+  await info.click();
+  await expect(page.locator('#sound-note')).toBeHidden();
+});
+
+test('word: the card says "Hear it:" under "Say it:", with a speaker icon to tap', async ({ page }) => {
+  await fresh(page); await open(page, 'word');
+  await page.getByRole('button', { name: 'Reveal the word' }).click(); await page.getByRole('button', { name: 'Show it' }).click();
+  const hear = page.locator('.card p.hear');
+  await expect(hear).toHaveCount(1);
+  expect((await hear.innerText()).trim()).toMatch(/^Hear it:/);
+  const [sayBox, hearBox] = [await page.locator('.card p.say').boundingBox(), await hear.boundingBox()];
+  expect(hearBox.y).toBeGreaterThanOrEqual(sayBox.y + sayBox.height - 1);           // its own line, under Say it
+  const speaker = hear.getByRole('button', { name: /^Hear it: / });
+  await expect(speaker.locator('svg')).toHaveCount(1);
+  expect(await speaker.evaluate(e => { const c = getComputedStyle(e); return [c.borderTopStyle, c.backgroundColor]; })).toEqual(['none', 'rgba(0, 0, 0, 0)']);
+  const box = await speaker.boundingBox(); expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44);
 });

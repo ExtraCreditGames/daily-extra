@@ -21,6 +21,9 @@ export const clueList = (puzzle) => [puzzle.contextClue, ...puzzle.additionalClu
 const used = (state) => new Set(state.slots.filter(x => x !== null));
 const clone = (s) => ({ ...s, order: s.order.slice(), slots: s.slots.slice(), locked: s.locked.slice() });
 
+/** Every tile in display order, marking the ones already placed (they leave an empty spot, so nothing moves). */
+export const bankSpots = (puzzle, state) => { const u = used(state); return state.order.map(id => ({ id, used: u.has(id) })); };
+
 /** Tiles still in the bank, in display order. */
 export const bank = (puzzle, state) => { const u = used(state); return state.order.filter(id => !u.has(id)); };
 export const answerText = (puzzle, state) => state.slots.map(id => (id === null ? '' : puzzle.letters[id])).join('');

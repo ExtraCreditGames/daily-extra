@@ -13,6 +13,8 @@ startPage('word', (ctx) => {
   let state = (session && G.reviveState(puzzle, session.state)) || G.createState(puzzle);
   let picked = null;      // answer position chosen for a swap
   let confirming = false; // "reveal the word?" asked inline
+  let history = [];        // letter moves to undo (order and slots only; clues and reveals are never undone)
+  const remember = () => { history.push({ order: state.order.slice(), slots: state.slots.slice() }); };
   let message = reset ? { text: 'This puzzle was corrected since your last visit, so it starts fresh.', good: false } : null;
 
   const app = $('app');
@@ -20,8 +22,8 @@ startPage('word', (ctx) => {
 
   // Which control had focus, so a redraw can put focus back on its replacement.
   const help = howToPlay(ctx, 'How to play',
-    h('p', { text: 'Use the definition to work out the word, then spell it with the letters. Tap a letter to place it, or type on a keyboard. Tap a placed letter to send it back; tap one placed letter and then another to swap them.' }),
-          h('p', { text: 'Clues and reveals are always free and change nothing: everyone gets the same word card at the end. There is no limit on checking.' }));
+    h('p', { text: 'Use the definition to work out the word, then spell it with the letters. Tap a letter to place it, or type on a keyboard. Undo takes back your last move. You can also tap a placed letter to send it back, or tap two placed letters to swap them.' }),
+          h('p', { text: 'Clues and reveals don’t count against you: everyone gets the same word card at the end. You can check as often as you like.' }));
 
   function focusKey() {
     const a = document.activeElement;
@@ -47,9 +49,13 @@ startPage('word', (ctx) => {
           onclick: () => onSlot(i),
         }, letter.toUpperCase());
       }));
-    const bankIds = G.bank(puzzle, state);
+    // Used letters leave an empty spot, so nothing moves under a finger.
+    slots.style.setProperty('--n', n); // one line: the boxes shrink to fit
     const bank = h('div', { class: 'bank', role: 'group', 'aria-label': 'Letters to use' },
-      ...bankIds.map(id => h('button', { type: 'button', class: 'letter', 'data-id': id, 'aria-label': `Letter ${puzzle.letters[id].toUpperCase()}`, disabled: done, onclick: () => act(G.place(puzzle, state, id), 'bank') }, puzzle.letters[id].toUpperCase())));
+      ...G.bankSpots(puzzle, state).map(({ id, used }) => used
+        ? h('span', { class: 'spot', 'aria-hidden': 'true' }, puzzle.letters[id].toUpperCase()) // a faint trace, so you remember what was there
+        : h('button', { type: 'button', class: 'letter', 'data-id': id, 'aria-label': `Letter ${puzzle.letters[id].toUpperCase()}`, disabled: done, onclick: () => act(G.place(puzzle, state, id), 'bank') }, puzzle.letters[id].toUpperCase())));
+    bank.style.setProperty('--cols', Math.ceil(n / Math.ceil(n / 4))); // at most 4 per row, rows balanced
     const clues = G.clueList(puzzle).slice(0, state.clues);
     const nodes = [
       h('p', { class: 'kicker', text: `Today's word has ${NUMBERS[n] ?? n} letters.` }),
@@ -64,9 +70,10 @@ startPage('word', (ctx) => {
       nodes.push(
         h('div', { class: 'row' },
           h('button', { type: 'button', class: 'primary', id: 'check', onclick: check, text: 'Check' }),
+          h('button', { type: 'button', id: 'undo', disabled: !history.length, onclick: undo, text: 'Undo' }),
           h('button', { type: 'button', id: 'clear', onclick: () => act(G.clear(puzzle, state)), text: 'Clear' }),
           h('button', { type: 'button', id: 'shuffle', onclick: () => act(G.shuffleBank(puzzle, state)), text: 'Shuffle letters' })),
-        h('div', { class: 'row', role: 'group', 'aria-label': 'Help (always free)' },
+        h('div', { class: 'row', role: 'group', 'aria-label': 'Help' },
           h('button', { type: 'button', id: 'clue', disabled: state.clues >= G.clueList(puzzle).length, onclick: clue, text: state.clues >= G.clueList(puzzle).length ? 'No more clues' : 'Another clue' }),
           h('button', { type: 'button', id: 'reveal-letter', onclick: revealLetter, text: 'Reveal a letter' }),
           confirming
@@ -80,11 +87,12 @@ startPage('word', (ctx) => {
     app.replaceChildren(...nodes.filter(Boolean));
     if (done) ctx.finish([wordCard()]);
     const target = focus || keep;
-    if (target && !done) (app.querySelector(target) || app.querySelector('#check'))?.focus();
+    if (target && !done) (app.querySelector(target) || app.querySelector('#check'))?.focus({ preventScroll: true }); // the page never jumps under a finger
   }
 
   function act(next, from) {
     if (next === state) return;
+    remember();
     state = next; picked = null; confirming = false; message = null;
     save();
     // keep focus near where the player is working
@@ -98,8 +106,8 @@ startPage('word', (ctx) => {
       picked = i; message = { text: `Position ${i + 1} chosen. Choose another position to swap, or the same one to send its letter back.` };
       render(`.slot[data-i="${i}"]`); return;
     }
-    if (picked === i) { const p = picked; picked = null; state = G.removeAt(puzzle, state, p); save(); message = null; render(`.slot[data-i="${i}"]`); return; }
-    state = G.swap(puzzle, state, picked, i); picked = null; message = null; save(); render(`.slot[data-i="${i}"]`);
+    if (picked === i) { const p = picked; picked = null; remember(); state = G.removeAt(puzzle, state, p); save(); message = null; render(`.slot[data-i="${i}"]`); return; }
+    remember(); state = G.swap(puzzle, state, picked, i); picked = null; message = null; save(); render(`.slot[data-i="${i}"]`);
   }
 
   function check() {
@@ -112,21 +120,37 @@ startPage('word', (ctx) => {
     state = G.moreClues(puzzle, state); message = null; save(); render('#clue');
     const c = G.clueList(puzzle)[state.clues - 1]; announce(`Clue ${state.clues}: ${c.replace(BLANK, 'blank')}`);
   }
+  function undo() {
+    const snap = history.pop();
+    if (!snap) return;
+    state = { ...state, order: snap.order, slots: snap.slots }; picked = null; confirming = false; message = null;
+    save(); render(history.length ? '#undo' : '#check');
+  }
   function revealLetter() {
     const { state: next, index } = G.revealLetter(puzzle, state);
     if (index < 0) return;
+    history = []; // a revealed letter stays, so earlier moves can't be undone past it
     state = next; picked = null; save();
     message = { text: `Letter ${index + 1} is ${puzzle.word[index].toUpperCase()}.`, good: state.status === 'completed' };
     render(state.status === 'completed' ? undefined : '#reveal-letter'); announce(message.text);
   }
   function revealWord() {
+    history = [];
     state = G.revealWord(puzzle, state); confirming = false; picked = null;
     message = { text: `The word is ${puzzle.word.toUpperCase()}.` }; save(); render(); announce(message.text);
   }
 
   function wordCard() {
     const p = puzzle.pronunciation;
-    const say = 'speechSynthesis' in window ? h('button', { type: 'button', class: 'quiet', onclick: () => { const u = new SpeechSynthesisUtterance(puzzle.word); u.lang = 'en'; speechSynthesis.cancel(); speechSynthesis.speak(u); }, 'aria-label': `Hear it: ${puzzle.word}, in your device's voice`, text: 'Hear it' }) : null;
+    // A speaker icon to tap, drawn inline so it takes the text colour.
+    const speaker = () => { const ns = 'http://www.w3.org/2000/svg'; const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+      for (const d of ['M4 9h4l5-4v14l-5-4H4z', 'M16 8.5a5 5 0 0 1 0 7', 'M18.5 6a8.5 8.5 0 0 1 0 12']) { const path = document.createElementNS(ns, 'path'); path.setAttribute('d', d); svg.append(path); }
+      return svg; };
+    const say = 'speechSynthesis' in window ? h('button', { type: 'button', class: 'quiet icon', onclick: () => { const u = new SpeechSynthesisUtterance(puzzle.word); u.lang = 'en-US'; if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); speechSynthesis.speak(u); /* iPhone Safari can drop a speak() that follows cancel() */ }, 'aria-label': `Hear it: ${puzzle.word}, in your device's voice` }, speaker()) : null;
+    // Phones mute spoken words when set to silent, and a web page can't change that: say so, on touch devices.
+    const soundNote = say && matchMedia('(pointer: coarse)').matches ? h('p', { class: 'sound-note', id: 'sound-note', hidden: true, text: 'If your phone is set to silent, the word won’t play.' }) : null;
+    const soundInfo = soundNote ? h('button', { type: 'button', class: 'quiet info', 'aria-label': 'About the sound', 'aria-controls': 'sound-note', 'aria-expanded': 'false',
+      onclick: (e) => { const open = soundNote.hidden; soundNote.hidden = !open; e.currentTarget.setAttribute('aria-expanded', String(open)); } }, 'ⓘ') : null;
     const dl = h('dl');
     const item = (t, v) => { if (v) dl.append(h('dt', { text: t }), h('dd', { text: v })); };
     item('Similar words', puzzle.synonyms?.join(', '));
@@ -137,7 +161,9 @@ startPage('word', (ctx) => {
       h('p', { class: 'finish', text: state.finish === 'revealed' ? 'Revealed. Here is today’s word.' : 'Solved. Here is today’s word.' }),
       h('h2', { id: 'card-word', text: cap(puzzle.word) }),
       h('p', { class: 'pos', text: puzzle.partOfSpeech.join(', ') }),
-      p ? h('p', { class: 'say' }, `Say it: ${p.plainLanguage}`, p.ipa ? h('span', { class: 'ipa', text: `  ${p.ipa}` }) : null, say) : null,
+      p ? h('p', { class: 'say' }, `Say it: ${p.plainLanguage}`, p.ipa ? h('span', { class: 'ipa', text: `  ${p.ipa}` }) : null) : null,
+      say ? h('p', { class: 'hear' }, 'Hear it:', say, soundInfo) : null,
+      soundNote,
       h('p', { class: 'def', text: puzzle.definition }),
       ...puzzle.examples.map(x => h('blockquote', { text: x })),
       dl,
@@ -153,7 +179,7 @@ startPage('word', (ctx) => {
       if (next !== state) { e.preventDefault(); act(next); } else { message = { text: `No ${e.key.toUpperCase()} left to place.` }; render(); }
     } else if (e.key === 'Backspace') { e.preventDefault(); act(G.backspace(puzzle, state)); }
     // Enter checks once every letter is placed, even if focus is on a letter; otherwise buttons behave normally.
-    else if (e.key === 'Enter' && (G.isFull(state) ? !e.target.closest?.('a, #clue, #reveal-letter, #reveal-word, #reveal-yes, #reveal-no, #clear, #shuffle') : !e.target.closest?.('button, a'))) { e.preventDefault(); check(); }
+    else if (e.key === 'Enter' && (G.isFull(state) ? !e.target.closest?.('a, #clue, #reveal-letter, #reveal-word, #reveal-yes, #reveal-no, #clear, #shuffle, #undo') : !e.target.closest?.('button, a'))) { e.preventDefault(); check(); }
   });
 
   render();
