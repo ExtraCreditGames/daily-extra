@@ -87,6 +87,9 @@ details.rules summary { cursor: pointer; font-weight: 700; min-height: 32px; }
 footer.foot { max-width: 680px; margin: 0 auto; padding: 8px 20px 34px; font-size: .85rem; color: var(--soft); }
 footer.foot p { margin: 0 0 6px; }
 footer.foot a { color: var(--soft); }
+/* footer links: one line on desktop; on a phone the maker link sits above the rest */
+@media (min-width: 601px) { .foot-links .more { white-space: nowrap; } }
+@media (max-width: 600px) { .foot-links .more { display: block; margin-top: 6px; } .foot-links .sep { display: none; } }
 .plus { color: var(--accent-text); font-weight: 800; }
 
 /* ---------- By Definition ---------- */

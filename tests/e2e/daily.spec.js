@@ -278,9 +278,9 @@ test('dailyextra.fun: its own home, linking to Extra Credit and the shared suppo
   expect(await page.locator('.pcard').evaluateAll(as => as.map(a => a.getAttribute('href')))).toEqual(['/word/', '/logic/', '/numbers/']);
   await expect(page.locator('footer a[href="https://extracredit.games/"]')).toContainText('From the makers of Extra Credit Games');
   await expect(page.locator('footer a[href="https://extracredit.games/support/"]')).toHaveText('Give a little extra');
-  await expect(page.locator('footer a[href="https://github.com/ExtraCreditGames/daily-extra"]')).toHaveText('The code is public');
-  await expect(page.locator('footer a[href="https://extracredit.games/research/"]')).toHaveText('published research');
-  await expect(page.locator('footer')).not.toContainText(/open source|Source/i);
+  await expect(page.locator('#about a[href="https://github.com/ExtraCreditGames/daily-extra"]')).toHaveText('The code is public');
+  await expect(page.locator('#about a[href="https://extracredit.games/research/"]')).toHaveText('published research');
+  await expect(page.locator('body')).not.toContainText(/open source/i);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://dailyextra.fun/');
   expect(await page.locator('a[href^="/daily"], link[href^="/daily"], script[src^="/daily"]').count()).toBe(0);
   for (const t of ['word', 'logic', 'numbers', 'links']) {
@@ -290,9 +290,8 @@ test('dailyextra.fun: its own home, linking to Extra Credit and the shared suppo
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', `https://dailyextra.fun/${t}/`);
     await expect(page.locator('footer a[href="https://extracredit.games/"]')).toHaveCount(1);
     await expect(page.locator('footer a[href="https://extracredit.games/support/"]')).toHaveCount(1);
-    await expect(page.locator('footer a[href="https://github.com/ExtraCreditGames/daily-extra"]')).toHaveText('The code is public');
-    await expect(page.locator('footer a[href="https://extracredit.games/research/"]')).toHaveText('published research');
-    await expect(page.locator('footer')).not.toContainText(/open source/i);
+    expect(await page.locator('footer.foot a').evaluateAll(as => as.map(a => a.textContent.trim()))).toEqual(['From the makers of Extra Credit Games', 'About these puzzles', 'Privacy', 'Give a little extra']);
+    await expect(page.locator('footer.foot')).not.toContainText(/no ads|no accounts|free|code/i);
   }
   const shared = await page.request.get('/icons/badge.png');
   expect(shared.ok()).toBe(true);
@@ -1252,7 +1251,9 @@ test('home cards: the name starts the card with the icon at the right, the descr
     expect(r.card.right - r.icon.right, t).toBeLessThanOrEqual(18); // icon at the right edge
     expect(r.desc.top, t).toBeGreaterThanOrEqual(r.icon.bottom - 1);
     expect(Math.abs((r.name.top + r.name.bottom) / 2 - (r.icon.top + r.icon.bottom) / 2), t).toBeLessThanOrEqual(3); // name beside the icon
-    expect(r.card.height, t).toBeLessThanOrEqual(t === 'logic' ? 150 : 96); // was 172 and 120–144 with the description beside the icon
+    expect(r.desc.top - r.icon.bottom, t).toBeLessThanOrEqual(8); // compact: little space between the lines, whatever the font
+    expect(r.card.bottom - r.desc.bottom, t).toBeLessThanOrEqual(16);
+    expect(r.icon.top - r.card.top, t).toBeLessThanOrEqual(16);
   }
 });
 
@@ -1295,6 +1296,39 @@ test('home: a back-to-top button appears once you scroll down, and takes you to 
   await up.click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
   await expect(up).toBeHidden();
+});
+
+test('home: the footer is short and does not repeat the About and Privacy notes', async ({ page }) => {
+  await page.goto('/');
+  const f = page.locator('footer.foot');
+  await expect(f).not.toContainText(/no ads|no accounts|free/i);
+  expect(await f.locator('a').evaluateAll(as => as.map(a => a.textContent.trim()))).toEqual(['From the makers of Extra Credit Games', 'Recent updates', 'Give a little extra']);
+  await expect(f.locator('a', { hasText: 'Recent updates' })).toHaveAttribute('href', 'https://extracredit.games/updates/');
+  await expect(page.locator('#about')).toContainText('The code is public, so you can check how the puzzles work.');
+});
+
+test('home: the footer links share one line on desktop and split into two on a phone', async ({ page }) => {
+  const tops = () => page.locator('footer.foot a').evaluateAll(as => as.map(a => Math.round(a.getBoundingClientRect().top)));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const d = await tops();
+  expect(Math.max(...d) - Math.min(...d)).toBeLessThanOrEqual(4);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const m = await tops();
+  expect(m[1] - m[0]).toBeGreaterThan(10);
+  expect(Math.abs(m[2] - m[1])).toBeLessThanOrEqual(4);
+});
+
+test('puzzle pages: the footer links share one line on desktop and split into two on a phone', async ({ page }) => {
+  const tops = () => page.locator('footer.foot a').evaluateAll(as => as.map(a => Math.round(a.getBoundingClientRect().top)));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, 'word');
+  const d = await tops();
+  expect(Math.max(...d) - Math.min(...d)).toBeLessThanOrEqual(4);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const m = await tops();
+  expect(m[1] - m[0]).toBeGreaterThan(10);
+  expect(Math.max(...m.slice(1)) - Math.min(...m.slice(1))).toBeLessThanOrEqual(4);
 });
 
 test('privacy says clearing browser data clears progress and brings How to play back', async ({ page }) => {
