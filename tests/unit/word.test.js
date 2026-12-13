@@ -66,11 +66,67 @@ test('accepted variants must use the same letters', () => {
   assert.equal(G.submit(p, fill(G.createState(p), 'remote')).result, 'correct');
 });
 
-test('clues come one at a time and stop at the end', () => {
-  let s = G.createState(puzzle);
-  s = G.moreClues(puzzle, s); s = G.moreClues(puzzle, s); s = G.moreClues(puzzle, s);
-  assert.equal(s.clues, 3);
-  assert.equal(G.moreClues(puzzle, s), s);
+test('first wrong check only turns marks on', () => {
+  const s = fill(G.createState(puzzle), 'remote');
+  assert.equal(s.marksOn, false);
+  const r = G.checkLetters(puzzle, s, null);
+  assert.equal(r.result, 'incorrect');
+  assert.equal(r.wrong, null);
+  assert.equal(r.state.marksOn, true);
+  assert.equal(r.state.status, 'in-progress');
+});
+
+test('later wrong checks list wrong positions, never locked ones', () => {
+  let s = G.checkLetters(puzzle, fill(G.createState(puzzle), 'remote'), null).state;
+  assert.deepEqual(G.checkLetters(puzzle, s, null).wrong, [0, 2, 3, 4, 5]); // r e m o t e vs m e t e o r
+  s = G.swap(puzzle, s, 0, 2); // m e r o t e
+  assert.deepEqual(G.checkLetters(puzzle, s, null).wrong, [2, 3, 4, 5]);
+  let t = G.revealLetter(puzzle, G.createState(puzzle)).state; // M locked at position 0
+  t = fill(t, 'eoter'); // m e o t e r
+  const r = G.checkLetters(puzzle, t, null);
+  assert.deepEqual(r.wrong, [2, 3, 4]);
+  assert.ok(!r.wrong.includes(0));
+});
+
+test('an unchanged arrangement is not re-checked; once marks are on, it returns the same marks', () => {
+  const s = G.checkLetters(puzzle, fill(G.createState(puzzle), 'remote'), null).state;
+  const r = G.checkLetters(puzzle, s, G.answerText(puzzle, s));
+  assert.equal(r.result, 'unchanged');
+  assert.deepEqual(r.wrong, [0, 2, 3, 4, 5]);
+  const before = fill(G.createState(puzzle), 'remote');
+  assert.equal(G.checkLetters(puzzle, before, 'remote').wrong, null, 'marks not on yet');
+});
+
+test('swapping two identical letters counts as unchanged', () => {
+  const s = G.checkLetters(puzzle, fill(G.createState(puzzle), 'remote'), null).state; // e at 1 and 5
+  assert.equal(G.checkLetters(puzzle, G.swap(puzzle, s, 1, 5), 'remote').result, 'unchanged');
+});
+
+test('reveal a letter turns marks on', () => {
+  assert.equal(G.revealLetter(puzzle, G.createState(puzzle)).state.marksOn, true);
+});
+
+test('keepMarks drops changed positions', () => {
+  assert.deepEqual(G.keepMarks([1, 3], [5, 6, 7, 8], [5, 6, 8, 7]), [1]);
+  assert.deepEqual(G.keepMarks([0, 2], [1, null, 3], [1, null, null]), [0]);
+});
+
+test('checkLetters accepts the word and accepted variants; incomplete stays incomplete', () => {
+  const p = { ...puzzle, acceptedVariants: ['remote'] };
+  assert.equal(G.checkLetters(p, fill(G.createState(p), 'remote'), null).result, 'correct');
+  assert.equal(G.checkLetters(puzzle, fill(G.createState(puzzle), 'meteor'), null).state.finish, 'solved');
+  assert.equal(G.checkLetters(puzzle, fill(G.createState(puzzle), 'met'), null).result, 'incomplete');
+});
+
+test('old saves (with clues) load; marksOn is kept only as a boolean', () => {
+  const good = fill(G.createState(puzzle), 'met');
+  const { marksOn, ...old } = good;
+  const back = G.reviveState(puzzle, { ...old, clues: 2 });
+  assert.ok(back);
+  assert.equal(back.marksOn, false);
+  assert.equal('clues' in back, false);
+  assert.equal(G.reviveState(puzzle, { ...good, marksOn: true }).marksOn, true);
+  assert.equal(G.reviveState(puzzle, { ...good, marksOn: 'yes' }).marksOn, false);
 });
 
 test('reveal a letter: correct letter in place, locked, taken from the bank or a wrong position', () => {

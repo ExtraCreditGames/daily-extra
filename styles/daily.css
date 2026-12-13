@@ -108,13 +108,12 @@ body.word main { touch-action: manipulation; } /* no double-tap zoom anywhere in
 .slot.filled { border-style: solid; background: var(--tile); }
 .slot.locked { background: var(--given); border-style: solid; cursor: default; }
 .slot.locked::after { content: ''; position: absolute; }
-.slot.picked { outline: 3px solid var(--sel); outline-offset: 1px; }
+.slot.wrong { position: relative; outline: 3px solid var(--wrong); outline-offset: -3px; }
+.slot.wrong::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--wrong); } /* the dot means "wrong place" without relying on color */
 .letter { height: 76px; font-size: 1.8rem; background: var(--tile); }
 .bank .spot { height: 76px; border: 2px dashed var(--soft); opacity: .6; display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; color: var(--soft); }
 @media (max-width: 430px) { body.word main { padding-left: 14px; padding-right: 14px; } .slots.long .slot { font-size: clamp(.95rem, calc((100vw - 28px) / var(--n) * .72), 1.45rem); } }
 @media (max-width: 340px) { body.word main { padding-left: 12px; padding-right: 12px; } .bank { gap: 12px; } }
-.clues { margin: 0; padding-left: 1.2em; }
-.clues li { margin: 4px 0; }
 .confirm { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .example { margin: 0 0 14px; padding: 10px 14px; }
 .example p { margin: 0 0 4px; }
@@ -238,9 +237,9 @@ body.links .row { margin: 8px 0; }
 .wl-note { margin: 14px 0 0; color: var(--muted); font-size: .9rem; }
 
 /* Each game's color and icon: a band across the top of its page and a tile beside its title. */
-body.word { --game: #ee6a2e; } body.logic { --game: #1f9e8e; } body.numbers { --game: #9a78f0; } body.links { --game: #459e5c; } /* light: deeper, so the band shows on white */
+body.word { --game: #ee6a2e; --wrong: #b23a0c; } body.logic { --game: #1f9e8e; } body.numbers { --game: #9a78f0; } body.links { --game: #459e5c; } /* light: deeper, so the band shows on white */
 @media (prefers-color-scheme: dark) {
-  body.word { --game: #ff9a6b; } body.logic { --game: #5fd3c4; } body.numbers { --game: #c4a8ff; } body.links { --game: #9ad1a6; }
+  body.word { --game: #ff9a6b; --wrong: #ff9a6b; } body.logic { --game: #5fd3c4; } body.numbers { --game: #c4a8ff; } body.links { --game: #9ad1a6; }
   .bank .spot { opacity: .35; }
 }
 body:is(.word, .logic, .numbers, .links) { border-top: 8px solid var(--game); }

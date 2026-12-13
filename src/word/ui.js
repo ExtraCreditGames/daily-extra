@@ -11,9 +11,12 @@ startPage('word', (ctx) => {
   const { puzzle } = ctx;
   const { session, reset } = ctx.restore((saved) => saved?.sig === puzzle.letters.join(''));
   let state = (session && G.reviveState(puzzle, session.state)) || G.createState(puzzle);
-  let picked = null;      // answer position chosen for a swap
   let confirming = false; // "reveal the word?" asked inline
-  let history = [];        // letter moves to undo (order and slots only; clues and reveals are never undone)
+  let history = [];        // letter moves to undo (order and slots only; reveals are never undone)
+  let marks = [];          // positions marked wrong by the last Check (not saved; cleared where a letter changes)
+  let lastChecked = null;  // the arrangement of the last wrong Check, so the same one isn't checked twice
+  const lettersOf = (slots) => slots.map(id => (id === null ? null : puzzle.letters[id]));
+  const track = (before) => { marks = G.keepMarks(marks, lettersOf(before), lettersOf(state.slots)); };
   const remember = () => { history.push({ order: state.order.slice(), slots: state.slots.slice() }); };
   let message = reset ? { text: 'This puzzle was corrected since your last visit, so it starts fresh.', good: false } : null;
 
@@ -22,8 +25,8 @@ startPage('word', (ctx) => {
 
   // Which control had focus, so a redraw can put focus back on its replacement.
   const help = howToPlay(ctx, 'How to play',
-    h('p', { text: 'Use the definition to work out the word, then spell it with the letters. Tap a letter to place it, or type on a keyboard. Undo takes back your last move. You can also tap a placed letter to send it back, or tap two placed letters to swap them.' }),
-          h('p', { text: 'Clues and reveals don’t count against you: everyone gets the same word card at the end. You can check as often as you like.' }));
+    h('p', { text: 'Use the definition to work out the word, then spell it with the letters. Tap a letter to place it, or type on a keyboard. Tap a placed letter to send it back. Undo takes back your last move.' }),
+          h('p', { text: 'Reveals don’t count against you: everyone gets the same word card at the end. You can check as often as you like. After your first try, or after you reveal a letter, Check marks the letters in the wrong place.' }));
 
   function focusKey() {
     const a = document.activeElement;
@@ -41,11 +44,11 @@ startPage('word', (ctx) => {
     const slots = h('div', { class: n >= 10 ? 'slots long' : 'slots', role: 'group', 'aria-label': `Your answer, ${n} letters` },
       ...state.slots.map((id, i) => {
         const letter = id === null ? '' : puzzle.letters[id];
-        const locked = state.locked[i];
+        const locked = state.locked[i], wrong = !done && marks.includes(i);
         return h('button', {
-          type: 'button', class: `slot${id !== null ? ' filled' : ''}${locked ? ' locked' : ''}${picked === i ? ' picked' : ''}`,
+          type: 'button', class: `slot${id !== null ? ' filled' : ''}${locked ? ' locked' : ''}${wrong ? ' wrong' : ''}`,
           'data-i': i, 'aria-disabled': done || locked ? 'true' : null,
-          'aria-label': `Position ${i + 1} of ${n}: ${letter ? letter.toUpperCase() : 'empty'}${locked ? ', revealed' : ''}`,
+          'aria-label': `Position ${i + 1} of ${n}: ${letter ? letter.toUpperCase() : 'empty'}${locked ? ', revealed' : ''}${wrong ? ', wrong place' : ''}`,
           onclick: () => onSlot(i),
         }, letter.toUpperCase());
       }));
@@ -60,12 +63,10 @@ startPage('word', (ctx) => {
     bank.style.setProperty('--cols', cols);
     let k = 0;
     for (const size of rows) { if (size < cols) bank.children[k].style.gridColumnStart = cols - size + 1; k += size; }
-    const clues = G.clueList(puzzle).slice(0, state.clues);
     const nodes = [
       h('p', { class: 'kicker', text: `Today's word has ${NUMBERS[n] ?? n} letters.` }),
       !done && help.top ? help.node() : null,
-      h('div', { class: 'panel' }, h('span', { class: 'label', text: 'Definition' }), h('p', { class: 'definition', text: puzzle.definition }),
-        clues.length ? h('ol', { class: 'clues', 'aria-label': 'Clues' }, ...clues.map(c => h('li', { text: c }))) : null),
+      h('div', { class: 'panel' }, h('span', { class: 'label', text: 'Definition' }), h('p', { class: 'definition', text: puzzle.definition })),
       slots,
       done ? null : bank,
       h('p', { class: `status${message?.good ? ' good' : ''}`, id: 'status', role: 'status', text: message?.text ?? '' }),
@@ -78,7 +79,6 @@ startPage('word', (ctx) => {
           h('button', { type: 'button', id: 'clear', onclick: () => act(G.clear(puzzle, state)), text: 'Clear' }),
           h('button', { type: 'button', id: 'shuffle', onclick: () => act(G.shuffleBank(puzzle, state)), text: 'Shuffle letters' })),
         h('div', { class: 'row', role: 'group', 'aria-label': 'Help' },
-          h('button', { type: 'button', id: 'clue', disabled: state.clues >= G.clueList(puzzle).length, onclick: clue, text: state.clues >= G.clueList(puzzle).length ? 'No more clues' : 'Another clue' }),
           h('button', { type: 'button', id: 'reveal-letter', onclick: revealLetter, text: 'Reveal a letter' }),
           confirming
             ? h('span', { class: 'confirm' }, h('span', { text: 'Show the whole word?' }),
@@ -97,50 +97,55 @@ startPage('word', (ctx) => {
   function act(next, from) {
     if (next === state) return;
     remember();
-    state = next; picked = null; confirming = false; message = null;
+    const before = state.slots;
+    state = next; confirming = false; message = null; track(before);
     save();
     // keep focus near where the player is working
     render(from === 'bank' ? (G.bank(puzzle, state).length ? '.bank .letter' : '#check') : undefined);
   }
 
+  // One tap on a placed letter sends it back to the bank; the next letter placed fills the gap.
   function onSlot(i) {
-    if (state.status !== 'in-progress' || state.locked[i]) return;
-    if (picked === null) {
-      if (state.slots[i] === null) return;
-      picked = i; message = { text: `Position ${i + 1} chosen. Choose another position to swap, or the same one to send its letter back.` };
-      render(`.slot[data-i="${i}"]`); return;
-    }
-    if (picked === i) { const p = picked; picked = null; remember(); state = G.removeAt(puzzle, state, p); save(); message = null; render(`.slot[data-i="${i}"]`); return; }
-    remember(); state = G.swap(puzzle, state, picked, i); picked = null; message = null; save(); render(`.slot[data-i="${i}"]`);
+    if (state.status !== 'in-progress' || state.locked[i] || state.slots[i] === null) return;
+    const before = state.slots;
+    remember(); state = G.removeAt(puzzle, state, i); track(before); confirming = false; message = null; save();
+    render(`.slot[data-i="${i}"]`);
   }
 
   function check() {
-    const { state: next, result } = G.submit(puzzle, state);
+    const { state: next, result, wrong } = G.checkLetters(puzzle, state, lastChecked);
     if (result === 'incomplete') { message = { text: `Place all ${puzzle.word.length} letters first.` }; render('#check'); announce(message.text); return; }
-    if (result === 'incorrect') { message = { text: 'Not quite. Try another arrangement or use a clue.' }; render('#check'); announce(message.text); return; }
-    state = next; message = { text: 'Nicely done.', good: true }; save(); render(); announce(`Nicely done. The word is ${puzzle.word}.`);
-  }
-  function clue() {
-    state = G.moreClues(puzzle, state); message = null; save(); render('#clue');
-    const c = G.clueList(puzzle)[state.clues - 1]; announce(`Clue ${state.clues}: ${c.replace(BLANK, 'blank')}`);
+    if (result === 'unchanged') { if (wrong) marks = wrong; message = { text: 'Move at least one letter before checking again.' }; render('#check'); announce(message.text); return; }
+    if (result === 'incorrect') {
+      state = next; lastChecked = G.answerText(puzzle, state); save();
+      if (!wrong) { marks = []; message = { text: 'Not quite. Move some letters and check again to see which ones are in the wrong place.' }; render('#check'); announce(message.text); return; }
+      marks = wrong;
+      const count = `${wrong.length} ${wrong.length === 1 ? 'letter is' : 'letters are'} in the wrong place`;
+      const ps = wrong.map(i => i + 1);
+      const where = ps.length === 1 ? `position ${ps[0]}` : ps.length === 2 ? `positions ${ps[0]} and ${ps[1]}` : `positions ${ps.slice(0, -1).join(', ')}, and ${ps.at(-1)}`;
+      message = { text: `${count}.` }; render('#check'); announce(`${count}: ${where}.`); return;
+    }
+    state = next; marks = []; message = { text: 'Nicely done.', good: true }; save(); render(); announce(`Nicely done. The word is ${puzzle.word}.`);
   }
   function undo() {
     const snap = history.pop();
     if (!snap) return;
-    state = { ...state, order: snap.order, slots: snap.slots }; picked = null; confirming = false; message = null;
+    const before = state.slots;
+    state = { ...state, order: snap.order, slots: snap.slots }; track(before); confirming = false; message = null;
     save(); render(history.length ? '#undo' : '#check');
   }
   function revealLetter() {
     const { state: next, index } = G.revealLetter(puzzle, state);
     if (index < 0) return;
     history = []; // a revealed letter stays, so earlier moves can't be undone past it
-    state = next; picked = null; save();
+    const before = state.slots;
+    state = next; track(before); save();
     message = { text: `Letter ${index + 1} is ${puzzle.word[index].toUpperCase()}.`, good: state.status === 'completed' };
     render(state.status === 'completed' ? undefined : '#reveal-letter'); announce(message.text);
   }
   function revealWord() {
     history = [];
-    state = G.revealWord(puzzle, state); confirming = false; picked = null;
+    state = G.revealWord(puzzle, state); confirming = false;
     message = { text: `The word is ${puzzle.word.toUpperCase()}.` }; save(); render(); announce(message.text);
   }
 
@@ -169,7 +174,7 @@ startPage('word', (ctx) => {
       say ? h('p', { class: 'hear' }, 'Hear it:', say, soundInfo) : null,
       soundNote,
       h('p', { class: 'def', text: puzzle.definition }),
-      ...puzzle.examples.map(x => h('blockquote', { text: x })),
+      ...[puzzle.contextClue.replace(BLANK, puzzle.word), ...puzzle.examples].map(x => h('blockquote', { text: x })),
       dl,
       puzzle.extra ? h('div', { class: 'extra' }, h('span', { class: 'label', text: 'A little extra' }), h('p', { text: puzzle.extra })) : null);
   }
@@ -183,7 +188,7 @@ startPage('word', (ctx) => {
       if (next !== state) { e.preventDefault(); act(next); } else { message = { text: `No ${e.key.toUpperCase()} left to place.` }; render(); }
     } else if (e.key === 'Backspace') { e.preventDefault(); act(G.backspace(puzzle, state)); }
     // Enter checks once every letter is placed, even if focus is on a letter; otherwise buttons behave normally.
-    else if (e.key === 'Enter' && (G.isFull(state) ? !e.target.closest?.('a, #clue, #reveal-letter, #reveal-word, #reveal-yes, #reveal-no, #clear, #shuffle, #undo') : !e.target.closest?.('button, a'))) { e.preventDefault(); check(); }
+    else if (e.key === 'Enter' && (G.isFull(state) ? !e.target.closest?.('a, #reveal-letter, #reveal-word, #reveal-yes, #reveal-no, #clear, #shuffle, #undo') : !e.target.closest?.('button, a'))) { e.preventDefault(); check(); }
   });
 
   render();

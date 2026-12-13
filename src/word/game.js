@@ -10,7 +10,7 @@ export function createState(puzzle) {
     order: tiles.map(t => t.id),          // display order of the letter bank
     slots: Array(puzzle.word.length).fill(null), // tile id in each answer position
     locked: Array(puzzle.word.length).fill(false), // positions revealed as help
-    clues: 0,                              // how many extra clues are showing
+    marksOn: false,                        // after one wrong Check or one revealed letter, Check marks letters in the wrong place
     status: 'in-progress',                 // 'in-progress' | 'completed'
     finish: null,                          // 'solved' | 'revealed' once completed
   };
@@ -20,6 +20,8 @@ export const tilesOf = (puzzle) => puzzle.letters.map((letter, i) => ({ id: i, l
 export const clueList = (puzzle) => [puzzle.contextClue, ...puzzle.additionalClues];
 const used = (state) => new Set(state.slots.filter(x => x !== null));
 const clone = (s) => ({ ...s, order: s.order.slice(), slots: s.slots.slice(), locked: s.locked.slice() });
+/** Marks that survive a move: positions whose letter didn't change (pass letters, so swapping two Es changes nothing). */
+export const keepMarks = (marks, before, after) => marks.filter(i => before[i] === after[i]);
 
 // Letter rows: at most 4 to a row, as few rows as possible, longer rows first, lengths within one.
 export const bankRows = (n) => { const rows = Math.ceil(n / 4), base = Math.floor(n / rows), extra = n % rows; return Array.from({ length: rows }, (_, r) => base + (r < extra ? 1 : 0)); };
@@ -78,12 +80,6 @@ export function shuffleBank(puzzle, state, rand = Math.random) {
   return s;
 }
 
-/** Show one more clue, if there is one. */
-export function moreClues(puzzle, state) {
-  if (state.clues >= clueList(puzzle).length) return state;
-  return { ...clone(state), clues: state.clues + 1 };
-}
-
 /** Accepted answers: the word plus any listed variants that use exactly the same letters. */
 export function acceptedAnswers(puzzle) {
   const sorted = (w) => w.split('').sort().join('');
@@ -102,6 +98,20 @@ export function submit(puzzle, state) {
 }
 
 /**
+ * Check with letter marks. The first wrong Check (unless a letter was revealed) only turns marks on; after that,
+ * a wrong Check lists the open positions whose letter is wrong. `lastChecked` is the arrangement of the previous
+ * wrong Check (slots joined with commas): checking it again returns 'unchanged'.
+ * Returns { state, result: 'correct' | 'incorrect' | 'incomplete' | 'unchanged', wrong: number[] | null }.
+ */
+export function checkLetters(puzzle, state, lastChecked) {
+  const { state: next, result } = submit(puzzle, state);
+  if (result !== 'incorrect') return { state: next, result, wrong: null };
+  const wrong = state.marksOn ? state.slots.map((id, i) => (!state.locked[i] && puzzle.letters[id] !== puzzle.word[i] ? i : -1)).filter(i => i >= 0) : null;
+  if (lastChecked !== null && lastChecked === answerText(puzzle, state)) return { state, result: 'unchanged', wrong }; // same letters: show the same marks again
+  return { state: state.marksOn ? state : { ...clone(state), marksOn: true }, result, wrong };
+}
+
+/**
  * Reveal one letter in its correct place: the first position not already showing its right letter.
  * A tile with that letter is taken from the bank, or moved from a wrong position.
  * Returns { state, index } (index = revealed position, or -1).
@@ -113,11 +123,11 @@ export function revealLetter(puzzle, state) {
   if (index < 0) { // everything is already right: lock the first open position
     const k = state.locked.findIndex(x => !x);
     if (k < 0) return { state, index: -1 };
-    const s = clone(state); s.locked[k] = true;
+    const s = clone(state); s.locked[k] = true; s.marksOn = true;
     if (s.slots.every((id, i) => id !== null && puzzle.letters[id] === word[i])) { s.status = 'completed'; s.finish = 'solved'; }
     return { state: s, index: k };
   }
-  const s = clone(state);
+  const s = clone(state); s.marksOn = true;
   const want = word[index];
   if (s.slots[index] !== null) s.slots[index] = null; // its current (wrong) letter goes back to the bank
   const free = bank(puzzle, s).find(id => puzzle.letters[id] === want);
@@ -153,8 +163,7 @@ export function reviveState(puzzle, saved) {
     if (!ids.every(x => Number.isInteger(x) && x >= 0 && x < L) || new Set(ids).size !== ids.length) return null;
     if (!saved.locked.every((x, i) => typeof x === 'boolean' && (!x || (saved.slots[i] !== null && puzzle.letters[saved.slots[i]] === puzzle.word[i])))) return null;
     const status = saved.status === 'completed' ? 'completed' : 'in-progress';
-    const clues = Number.isInteger(saved.clues) ? Math.max(0, Math.min(saved.clues, clueList(puzzle).length)) : 0;
-    const s = { sig: saved.sig, order: saved.order.slice(), slots: saved.slots.slice(), locked: saved.locked.slice(), clues, status, finish: null };
+    const s = { sig: saved.sig, order: saved.order.slice(), slots: saved.slots.slice(), locked: saved.locked.slice(), marksOn: saved.marksOn === true, status, finish: null };
     if (status === 'completed') {
       if (!acceptedAnswers(puzzle).includes(answerText(puzzle, s))) return null;
       s.finish = saved.finish === 'revealed' ? 'revealed' : 'solved';

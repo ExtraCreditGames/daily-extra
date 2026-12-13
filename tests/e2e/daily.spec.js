@@ -15,6 +15,137 @@ const fresh = async (page) => { await page.goto('/'); await page.evaluate(() => 
 
 /* ---------------- By Definition ---------------- */
 
+const FIRST_WRONG = 'Not quite. Move some letters and check again to see which ones are in the wrong place.';
+const listPositions = (ps) => ps.length === 1 ? `position ${ps[0]}` : ps.length === 2 ? `positions ${ps[0]} and ${ps[1]}` : `positions ${ps.slice(0, -1).join(', ')}, and ${ps.at(-1)}`;
+// A wrong arrangement typed with the keyboard, and the 1-based positions it gets wrong.
+const wrongOf = (word) => { const w = word.split('').reverse().join(''); return { w, bad: [...w].map((c, i) => (c !== word[i] ? i + 1 : 0)).filter(Boolean) }; };
+const typeAll = async (page, w) => { await page.locator('h1').click(); await page.keyboard.type(w); };
+const check = (page) => page.getByRole('button', { name: 'Check' }).click();
+const marked = (page) => page.locator('.slot.wrong').evaluateAll(es => es.map(e => Number(e.dataset.i) + 1));
+// Swap two placed letters (0-based, i < j, answer full) the new way: tap both to send them back, then place them the other way round.
+const swapByTaps = async (page, i, j) => {
+  const [li, lj] = [await page.locator(`.slot[data-i="${i}"]`).textContent(), await page.locator(`.slot[data-i="${j}"]`).textContent()];
+  await page.locator(`.slot[data-i="${i}"]`).click(); await page.locator(`.slot[data-i="${j}"]`).click();
+  await page.keyboard.type((lj + li).toLowerCase());
+};
+// After a first wrong check: swap the first two letters, check again, and return the 1-based positions now wrong.
+const secondCheck = async (page, word) => {
+  await swapByTaps(page, 0, 1);
+  const now = await page.locator('.slot').evaluateAll(es => es.map(e => e.textContent.toLowerCase()).join(''));
+  await check(page);
+  return [...now].map((c, i) => (c !== word[i] ? i + 1 : 0)).filter(Boolean);
+};
+
+test('word: the first wrong check says Not quite; the next marks the wrong letters', async ({ page, request }) => {
+  const p = await puzzleFor(request, 'word');
+  await fresh(page); await open(page, 'word');
+  const { w } = wrongOf(p.word);
+  await typeAll(page, w); await check(page);
+  await expect(page.locator('#status')).toHaveText(FIRST_WRONG);
+  await expect(page.locator('.slot.wrong')).toHaveCount(0);
+  // swap the first two placed letters, then check again
+  await swapByTaps(page, 0, 1);
+  const now = await page.locator('.slot').evaluateAll(es => es.map(e => e.textContent.toLowerCase()).join(''));
+  const bad = [...now].map((c, i) => (c !== p.word[i] ? i + 1 : 0)).filter(Boolean);
+  await check(page);
+  expect(await marked(page)).toEqual(bad);
+  await expect(page.locator('#status')).toHaveText(`${bad.length} ${bad.length === 1 ? 'letter is' : 'letters are'} in the wrong place.`);
+  await expect(page.locator('#live')).toHaveText(`${bad.length} ${bad.length === 1 ? 'letter is' : 'letters are'} in the wrong place: ${listPositions(bad)}.`);
+  const first = page.locator('.slot.wrong').first();
+  await expect(first).toHaveAccessibleName(/, wrong place$/);
+  expect(await first.evaluate(e => getComputedStyle(e, '::after').content)).not.toBe('none');
+  for (const plain of await page.locator('.slot:not(.wrong)').all()) await expect(plain).not.toHaveAccessibleName(/wrong place/);
+});
+
+test('word: checking again without moving says to move a letter', async ({ page, request }) => {
+  const p = await puzzleFor(request, 'word');
+  await fresh(page); await open(page, 'word');
+  const { w } = wrongOf(p.word);
+  await typeAll(page, w); await check(page);
+  const bad = await secondCheck(page, p.word);
+  expect(await marked(page)).toEqual(bad);
+  await check(page);
+  await expect(page.locator('#status')).toHaveText('Move at least one letter before checking again.');
+  expect(await marked(page)).toEqual(bad); // the marks stay
+});
+
+test('word: tapping a marked letter sends it back and clears only its mark; the next letter fills its place', async ({ page, request }) => {
+  const p = await puzzleFor(request, 'word');
+  await fresh(page); await open(page, 'word');
+  const { w } = wrongOf(p.word);
+  await typeAll(page, w); await check(page);
+  const bad = await secondCheck(page, p.word);
+  expect(bad.length).toBeGreaterThan(1);
+  const a = bad[0];
+  const gone = (await page.locator(`.slot[data-i="${a - 1}"]`).textContent()).toLowerCase();
+  await page.locator(`.slot[data-i="${a - 1}"]`).click(); // one tap: back to the bank
+  await expect(page.locator(`.slot[data-i="${a - 1}"]`)).toHaveText('');
+  expect(await marked(page)).toEqual(bad.slice(1));
+  await page.keyboard.type(gone); // the only free letter; it fills the gap
+  await expect(page.locator(`.slot[data-i="${a - 1}"]`)).not.toHaveText('');
+  expect(await marked(page)).toEqual(bad.slice(1));
+});
+
+test('word: after Undo brings back a checked arrangement, Check shows all its marks again', async ({ page, request }) => {
+  const p = await puzzleFor(request, 'word');
+  await fresh(page); await open(page, 'word');
+  const { w } = wrongOf(p.word);
+  await typeAll(page, w); await check(page);
+  const bad = await secondCheck(page, p.word);
+  await page.locator(`.slot[data-i="${bad[0] - 1}"]`).click(); // send a marked letter back
+  await page.getByRole('button', { name: 'Undo' }).click();      // and bring it back
+  await check(page);
+  await expect(page.locator('#status')).toHaveText('Move at least one letter before checking again.');
+  expect(await marked(page)).toEqual(bad);
+});
+
+test('word: after Reveal a letter, the first wrong check marks letters, never the revealed one', async ({ page, request }) => {
+  const p = await puzzleFor(request, 'word');
+  await fresh(page); await open(page, 'word');
+  await page.getByRole('button', { name: 'Reveal a letter' }).click();
+  const rest = p.word.slice(1).split('').reverse().join('');
+  await typeAll(page, rest); await check(page);
+  const m = await marked(page);
+  expect(m.length).toBeGreaterThan(0);
+  expect(m).not.toContain(1);
+  await expect(page.locator('#status')).toHaveText(/in the wrong place\.$/);
+});
+
+test('word: marks are not saved, but they stay on after a reload', async ({ page, request }) => {
+  const p = await puzzleFor(request, 'word');
+  await fresh(page); await open(page, 'word');
+  const { w, bad } = wrongOf(p.word);
+  await typeAll(page, w); await check(page);
+  await page.reload(); await expect(page.locator('.slot').first()).toBeVisible();
+  await expect(page.locator('.slot.wrong')).toHaveCount(0);
+  await check(page);
+  expect(await marked(page)).toEqual(bad);
+});
+
+test('word: no clue button or clue list; the card shows the context sentence with the word filled in', async ({ page, request }) => {
+  const p = await puzzleFor(request, 'word');
+  await fresh(page); await open(page, 'word');
+  await expect(page.locator('#clue')).toHaveCount(0);
+  await expect(page.locator('.clues')).toHaveCount(0);
+  await expect(page.locator('details.rules')).toContainText('You can check as often as you like. After your first try, or after you reveal a letter, Check marks the letters in the wrong place.');
+  await typeAll(page, p.word); await page.keyboard.press('Enter');
+  await expect(page.locator('.card blockquote').first()).toHaveText(p.contextClue.replace(/_{3,}/, p.word));
+});
+
+test('word: wrong-letter marks pass axe and use the darker orange in light mode', async ({ page, request }) => {
+  const p = await puzzleFor(request, 'word');
+  await fresh(page); await open(page, 'word');
+  const { w } = wrongOf(p.word);
+  await typeAll(page, w); await check(page);
+  await secondCheck(page, p.word);
+  const color = () => page.locator('.slot.wrong').first().evaluate(e => getComputedStyle(e).outlineColor);
+  expect(await color()).toBe('rgb(178, 58, 12)');
+  expect(await axe(page)).toEqual([]);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect(await color()).toBe('rgb(255, 154, 107)');
+  expect(await axe(page)).toEqual([]);
+});
+
 test('word: a first-time visitor solves it by typing, and gets the word card and a stopping point', async ({ page, request }) => {
   const p = await puzzleFor(request, 'word');
   await fresh(page); await open(page, 'word');
@@ -34,18 +165,13 @@ test('word: a first-time visitor solves it by typing, and gets the word card and
   await expect(page.getByRole('button', { name: /another|next|play again/i })).toHaveCount(0);
 });
 
-test('word: tapping letters, clues, a wrong check that costs nothing, then a correct one', async ({ page, request }) => {
+test('word: tapping letters, a wrong check that costs nothing, then a correct one', async ({ page, request }) => {
   const p = await puzzleFor(request, 'word');
   await fresh(page); await open(page, 'word');
-  await page.getByRole('button', { name: 'Another clue' }).click();
-  await expect(page.locator('.clues li')).toHaveCount(1);
-  await expect(page.locator('.clues li').first()).toHaveText(p.contextClue);
-  await page.getByRole('button', { name: 'Another clue' }).click();
-  await expect(page.locator('.clues li')).toHaveCount(2);
   // a wrong arrangement: the bank in its scrambled order
   for (let k = 0; k < p.word.length; k++) await page.locator('.bank .letter').first().click();
   await page.getByRole('button', { name: 'Check' }).click();
-  await expect(page.locator('#status')).toHaveText('Not quite. Try another arrangement or use a clue.');
+  await expect(page.locator('#status')).toHaveText(FIRST_WRONG);
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(page.locator('.bank .letter')).toHaveCount(p.word.length);
   for (const c of p.word) await page.locator('.bank .letter', { hasText: new RegExp(`^${c}$`, 'i') }).first().click();
@@ -66,19 +192,20 @@ test('word: placing a letter leaves an empty spot, and no other letter moves', a
   await expect(page.locator('.slot.filled')).toHaveCount(1);
 });
 
-test('word: Undo takes back the last move, one at a time: placing, swapping, and clearing', async ({ page, request }) => {
+test('word: Undo takes back the last move, one at a time: placing, sending back, and clearing', async ({ page, request }) => {
   const p = await puzzleFor(request, 'word');
   await fresh(page); await open(page, 'word');
   const undo = page.getByRole('button', { name: 'Undo' });
   await expect(undo).toBeDisabled();                                   // nothing to undo yet
   await page.locator('h1').click(); await page.keyboard.type(p.word.slice(0, 2));
-  await page.locator('.slot[data-i="0"]').click(); await page.locator('.slot[data-i="1"]').click(); // swap
-  await expect(page.locator('.slot[data-i="0"]')).toHaveText(p.word[1].toUpperCase());
+  await page.locator('.slot[data-i="0"]').click();                     // send the first letter back
+  await expect(page.locator('.slot[data-i="0"]')).toHaveText('');
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(page.locator('.slot.filled')).toHaveCount(0);
   await undo.click();                                                  // the clear
-  await expect(page.locator('.slot[data-i="0"]')).toHaveText(p.word[1].toUpperCase());
-  await undo.click();                                                  // the swap
+  await expect(page.locator('.slot[data-i="1"]')).toHaveText(p.word[1].toUpperCase());
+  await expect(page.locator('.slot[data-i="0"]')).toHaveText('');
+  await undo.click();                                                  // the send-back
   await expect(page.locator('.slot[data-i="0"]')).toHaveText(p.word[0].toUpperCase());
   await undo.click();                                                  // the second letter
   await expect(page.locator('.slot[data-i="1"]')).toHaveText('');
@@ -86,17 +213,15 @@ test('word: Undo takes back the last move, one at a time: placing, swapping, and
   await undo.click(); await expect(undo).toBeDisabled();
 });
 
-test('word: Undo never takes back a revealed letter or a clue', async ({ page, request }) => {
+test('word: Undo never takes back a revealed letter', async ({ page, request }) => {
   const p = await puzzleFor(request, 'word');
   await fresh(page); await open(page, 'word');
   await page.locator('h1').click(); await page.keyboard.type(p.word[0]);
-  await page.getByRole('button', { name: 'Another clue' }).click();
   await page.getByRole('button', { name: 'Reveal a letter' }).click();
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled(); // moves before a reveal can't be undone past it
   await page.locator('.bank .letter').first().click();
   await page.getByRole('button', { name: 'Undo' }).click();                 // undoes only that letter
   await expect(page.locator('.slot.locked')).toHaveCount(1);
-  await expect(page.locator('.clues li')).toHaveCount(1);
 });
 
 test('word: Tab skips empty spots, and focus moves to the next letter after placing one', async ({ page, browserName }) => {
@@ -172,17 +297,19 @@ test('touch: no double-tap zoom or text selection on letters; hover lift only fo
   expect(where).toEqual(['(hover: hover) and (pointer: fine)']);
 });
 
-test('word: swapping two placed letters, and sending one back', async ({ page, request }) => {
+test('word: one tap on a placed letter sends it back; the next letters fill the gaps', async ({ page, request }) => {
   const p = await puzzleFor(request, 'word');
   await fresh(page); await open(page, 'word');
   const swapped = p.word[1] + p.word[0] + p.word.slice(2);
   await page.locator('h1').click(); await page.keyboard.type(swapped);
   await page.locator('.slot[data-i="0"]').click();
+  await expect(page.locator('.slot[data-i="0"]')).toHaveText('');
+  await expect(page.locator('.bank .letter')).toHaveCount(1); // it's back in the bank
   await page.locator('.slot[data-i="1"]').click();
-  await page.locator('.slot[data-i="2"]').click();
-  await page.locator('.slot[data-i="2"]').click(); // same position again: back to the bank
-  await expect(page.locator('.slot[data-i="2"]')).toHaveText('');
-  await page.keyboard.type(p.word[2]);
+  await expect(page.locator('.slot[data-i="1"]')).toHaveText('');
+  await expect(page.locator('.slot.picked')).toHaveCount(0);   // no selecting step
+  await page.keyboard.type(p.word.slice(0, 2));
+  await expect(page.locator('details.rules')).toContainText('Tap a placed letter to send it back.');
   await page.keyboard.press('Enter');
   await expect(page.locator('#status')).toHaveText('Nicely done.');
 });
@@ -207,10 +334,8 @@ test('word: an unfinished puzzle resumes after a reload, and a finished one stay
   const p = await puzzleFor(request, 'word');
   await fresh(page); await open(page, 'word');
   await page.locator('h1').click(); await page.keyboard.type(p.word.slice(0, 3));
-  await page.getByRole('button', { name: 'Another clue' }).click();
   await page.reload(); await expect(page.locator('.slot').first()).toBeVisible();
   await expect(page.locator('.slot[data-i="2"]')).toHaveText(p.word[2].toUpperCase());
-  await expect(page.locator('.clues li')).toHaveCount(1);
   await page.keyboard.type(p.word.slice(3)); await page.keyboard.press('Enter');
   await expect(page.locator('.card')).toBeVisible();
   await page.reload();
