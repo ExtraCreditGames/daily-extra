@@ -322,6 +322,51 @@
         "i",
         "o"
       ]
+    },
+    {
+      "id": "word-2026-12-12",
+      "type": "word",
+      "publicationDate": "2026-12-12",
+      "schemaVersion": 1,
+      "contentVersion": 1,
+      "word": "meticulous",
+      "partOfSpeech": [
+        "adjective"
+      ],
+      "definition": "Taking great care to get every small detail right.",
+      "contextClue": "She was _____ about her notes, labeling every diagram and checking every date.",
+      "additionalClues": [
+        "A careful proofreader would be described this way."
+      ],
+      "pronunciation": {
+        "plainLanguage": "muh-TIK-yuh-lus",
+        "ipa": "/məˈtɪkjələs/"
+      },
+      "examples": [
+        "The repair took hours of meticulous work."
+      ],
+      "etymology": "From Latin meticulosus, “fearful,” from metus, “fear.”",
+      "difficulty": "challenging",
+      "sources": [
+        {
+          "title": "Wiktionary: meticulous",
+          "url": "https://en.wiktionary.org/wiki/meticulous",
+          "checked": "meaning, pronunciation, and origin"
+        }
+      ],
+      "reviewStatus": "draft",
+      "letters": [
+        "u",
+        "c",
+        "m",
+        "o",
+        "l",
+        "e",
+        "s",
+        "i",
+        "t",
+        "u"
+      ]
     }
   ]
 }

@@ -173,3 +173,13 @@ test('bank spots keep every tile in place; used ones are marked, even after a sh
   assert.deepEqual([...G.bankSpots(puzzle, s).map(x => x.id)].sort(), [0, 1, 2, 3, 4, 5]);
   assert.deepEqual(G.bankSpots(puzzle, s).filter(x => x.used).map(x => x.id), [2]);
 });
+
+test('letter rows: at most 4 to a row, as few rows as possible, row lengths differ by at most one', () => {
+  for (let n = 1; n <= 16; n++) {
+    const rows = G.bankRows(n);
+    assert.equal(rows.reduce((a, b) => a + b, 0), n, `${n}`);
+    assert.equal(rows.length, Math.ceil(n / 4), `${n}`);
+    assert.ok(Math.max(...rows) <= 4 && Math.max(...rows) - Math.min(...rows) <= 1, `${n}: ${rows}`);
+  }
+  assert.deepEqual(G.bankRows(10), [4, 3, 3]);
+});

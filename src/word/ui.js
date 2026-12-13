@@ -38,7 +38,7 @@ startPage('word', (ctx) => {
     const keep = focus === undefined ? focusKey() : null;
     const n = puzzle.word.length;
     const done = state.status === 'completed';
-    const slots = h('div', { class: 'slots', role: 'group', 'aria-label': `Your answer, ${n} letters` },
+    const slots = h('div', { class: n >= 10 ? 'slots long' : 'slots', role: 'group', 'aria-label': `Your answer, ${n} letters` },
       ...state.slots.map((id, i) => {
         const letter = id === null ? '' : puzzle.letters[id];
         const locked = state.locked[i];
@@ -55,7 +55,11 @@ startPage('word', (ctx) => {
       ...G.bankSpots(puzzle, state).map(({ id, used }) => used
         ? h('span', { class: 'spot', 'aria-hidden': 'true' }, puzzle.letters[id].toUpperCase()) // a faint trace, so you remember what was there
         : h('button', { type: 'button', class: 'letter', 'data-id': id, 'aria-label': `Letter ${puzzle.letters[id].toUpperCase()}`, disabled: done, onclick: () => act(G.place(puzzle, state, id), 'bank') }, puzzle.letters[id].toUpperCase())));
-    bank.style.setProperty('--cols', Math.ceil(n / Math.ceil(n / 4))); // at most 4 per row, rows balanced
+    // Balanced rows (10 letters: 4, 3, 3). The grid has two tracks per key, so a short row can start half a key in and sit centered.
+    const rows = G.bankRows(n), cols = rows[0];
+    bank.style.setProperty('--cols', cols);
+    let k = 0;
+    for (const size of rows) { if (size < cols) bank.children[k].style.gridColumnStart = cols - size + 1; k += size; }
     const clues = G.clueList(puzzle).slice(0, state.clues);
     const nodes = [
       h('p', { class: 'kicker', text: `Today's word has ${NUMBERS[n] ?? n} letters.` }),

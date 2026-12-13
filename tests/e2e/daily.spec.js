@@ -108,8 +108,12 @@ test('word: Tab skips empty spots, and focus moves to the next letter after plac
   expect(await page.locator('.bank .spot').evaluateAll(s => s.length === 1 && s.every(x => x.tabIndex < 0 && x.getAttribute('aria-hidden') === 'true'))).toBe(true);
 });
 
-for (const day of [DAY, LONG_WORD_DAY]) {
+for (let day of [DAY, LONG_WORD_DAY, 'ten letters']) {
   test(`word: big, spaced keys in balanced rows on an iPhone XR (${day})`, async ({ page, request }) => {
+    if (day === 'ten letters') { // rows of 4, 3, 3 (not 4, 4, 2), with the short rows centered
+      const all = (await (await request.get('/content/word/2026-12.json')).json()).puzzles;
+      day = all.find(p => p.word.length === 10).publicationDate;
+    }
     const len = (await puzzleFor(request, 'word', day)).word.length;
     await page.setViewportSize({ width: 414, height: 896 });
     await fresh(page); await open(page, 'word', day);
@@ -119,6 +123,8 @@ for (const day of [DAY, LONG_WORD_DAY]) {
     expect(rows.length).toBe(Math.ceil(len / 4));
     expect(Math.max(...rows.map(x => x.length)) - Math.min(...rows.map(x => x.length))).toBeLessThanOrEqual(1);
     for (const row of rows) for (let k = 1; k < row.length; k++) expect(row[k].x - (row[k - 1].x + row[k - 1].width)).toBeGreaterThanOrEqual(19);
+    const mid = row => (row[0].x + row.at(-1).x + row.at(-1).width) / 2;
+    for (const row of rows) expect(Math.abs(mid(row) - mid(rows[0]))).toBeLessThanOrEqual(2); // short rows are centered
   });
 }
 
@@ -130,6 +136,23 @@ test('word: the answer stays on one line, even the longest word on a small phone
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}`).toBeLessThanOrEqual(width);
     expect(Math.min(...await page.locator('.bank .letter').evaluateAll(s => s.map(x => x.getBoundingClientRect().width))), `${width}`).toBeGreaterThanOrEqual(64);
   }
+});
+
+test('word: a 12-letter answer gets roomier boxes and bigger letters on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await open(page, 'word', LONG_WORD_DAY);
+  const [w, f] = await page.locator('.slot').first().evaluate(e => [e.getBoundingClientRect().width, parseFloat(getComputedStyle(e).fontSize)]);
+  expect(w).toBeGreaterThanOrEqual(27);
+  expect(f).toBeGreaterThanOrEqual(19);
+});
+
+test('word: used-letter spots are easier to see in light mode', async ({ page }) => {
+  await open(page, 'word');
+  await page.locator('.bank .letter').first().click();
+  const op = () => page.locator('.bank .spot').evaluate(e => parseFloat(getComputedStyle(e).opacity));
+  expect(await op()).toBeGreaterThanOrEqual(0.55);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect(await op()).toBeLessThanOrEqual(0.4);
 });
 
 test('touch: no double-tap zoom or text selection on letters; hover lift only for a mouse', async ({ page }) => {
@@ -1174,16 +1197,22 @@ test('logic: the number pad turns gray in notes mode and back to black when note
 });
 
 const PUZZLE_NAMES = { word: 'By Definition', logic: 'Daily Logic', numbers: 'Make It Count', links: 'Same Difference' };
-const GAME_RGB = { word: [255, 154, 107], logic: [95, 211, 196], numbers: [196, 168, 255], links: [154, 209, 166] };
+const GAME_RGB = { word: [255, 154, 107], logic: [95, 211, 196], numbers: [196, 168, 255], links: [154, 209, 166] }; // dark mode and home cards
+const GAME_RGB_LIGHT = { word: [238, 106, 46], logic: [31, 158, 142], numbers: [154, 120, 240], links: [69, 158, 92] }; // deeper, so the band shows on white
 
 test('each game page has a band and an icon in its own color; the title is still just its name', async ({ page }) => {
   for (const t of Object.keys(GAME_RGB)) {
     await open(page, t);
-    expect(await page.evaluate(() => getComputedStyle(document.body).borderTopColor), t).toBe(`rgb(${GAME_RGB[t].join(', ')})`);
+    const band = () => page.evaluate(() => getComputedStyle(document.body).borderTopColor);
+    expect(await band(), t).toBe(`rgb(${GAME_RGB_LIGHT[t].join(', ')})`);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    expect(await band(), t).toBe(`rgb(${GAME_RGB[t].join(', ')})`);
+    await page.emulateMedia({ colorScheme: 'light' });
     await expect(page.locator('h1 .gicon svg[aria-hidden="true"]')).toHaveCount(1);
     await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(PUZZLE_NAMES[t]);
   }
   await open(page, 'word');
+  expect(await axe(page)).toEqual([]);
   await page.emulateMedia({ colorScheme: 'dark' });
   expect(await axe(page)).toEqual([]);
 });

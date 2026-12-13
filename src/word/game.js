@@ -21,6 +21,8 @@ export const clueList = (puzzle) => [puzzle.contextClue, ...puzzle.additionalClu
 const used = (state) => new Set(state.slots.filter(x => x !== null));
 const clone = (s) => ({ ...s, order: s.order.slice(), slots: s.slots.slice(), locked: s.locked.slice() });
 
+// Letter rows: at most 4 to a row, as few rows as possible, longer rows first, lengths within one.
+export const bankRows = (n) => { const rows = Math.ceil(n / 4), base = Math.floor(n / rows), extra = n % rows; return Array.from({ length: rows }, (_, r) => base + (r < extra ? 1 : 0)); };
 /** Every tile in display order, marking the ones already placed (they leave an empty spot, so nothing moves). */
 export const bankSpots = (puzzle, state) => { const u = used(state); return state.order.map(id => ({ id, used: u.has(id) })); };
 
