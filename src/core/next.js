@@ -10,19 +10,20 @@ const WORDS = {
 };
 
 /** Build the block for the puzzle(s) of `key`. `kind` is 'puzzle' or 'set'. */
-export function nextBox(key, kind = 'puzzle', { now = () => new Date(), win = globalThis } = {}) {
+export function nextBox(key, kind = 'puzzle', { now = () => new Date(), win = globalThis, compact = false } = {}) {
   const W = WORDS[kind];
-  const when = h('p', { class: 'next-when' });
-  const how = h('p', { class: 'next-how' });
+  const when = h(compact ? 'span' : 'p', { class: 'next-when' });
+  const how = h(compact ? 'span' : 'p', { class: 'next-how' });
   const paint = () => {
     const t = now();
     const out = localDateKey(t) > key;
     when.textContent = out ? 'Out now' : untilNext(t);
-    how.textContent = out ? W.out : W.how;
+    how.textContent = compact ? (out ? ` ${W.out}` : '') : out ? W.out : W.how; // the compact line skips the midnight note (the page already says it)
   };
   paint();
   win.setInterval?.(paint, 60_000);
   win.document?.addEventListener('visibilitychange', paint);
+  if (compact) return h('p', { class: 'next compact' }, h('span', { class: 'moon', 'aria-hidden': 'true' }), h('span', {}, h('span', { class: 'label', text: W.label }), ': ', when, how));
   return h('div', { class: 'next' },
     h('span', { class: 'moon', 'aria-hidden': 'true' }),
     h('div', { class: 'next-text' }, h('span', { class: 'label', text: W.label }), when, how));

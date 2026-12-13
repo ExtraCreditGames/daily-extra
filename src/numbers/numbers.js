@@ -10,7 +10,6 @@ export const OP_SYMBOLS = { '+': '+', '-': '−', '*': '×', '/': '÷' };
 /** Largest value any tile may hold. */
 export const MAX_VALUE = 10000;
 
-const OP_NOUNS = { '+': 'an addition', '-': 'a subtraction', '*': 'a multiplication', '/': 'a division' };
 const PREC = { '+': 1, '-': 1, '*': 2, '/': 2 };
 
 function isValue(n) {
@@ -382,19 +381,74 @@ function pairFor(tiles, step) {
   return [i, j];
 }
 
+/** A move that only uses up a 1 or a 0 (× 1, ÷ 1, + 0, − 0): the result is a number already on the board. */
+export const isIdentity = (s) =>
+  ((s.op === '*' || s.op === '/') && s.b === 1) || (s.op === '*' && s.a === 1) ||
+  ((s.op === '+' || s.op === '-') && s.b === 0) || (s.op === '+' && s.a === 0);
+
 /**
- * Progressive hint (level 1..5) for the player's current tiles.
+ * The same steps in an order that replays from `tiles`, with real moves before moves that only use up
+ * a 1 or a 0 wherever the arithmetic allows. The last step (the one that makes the target) stays last.
+ * Keeps the given order otherwise. null if no order replays.
+ */
+export function orderRoute(tiles, steps) {
+  const out = [], final = steps[steps.length - 1];
+  const go = (pool, left) => {
+    if (!left.length) return true;
+    const order = [...left.keys()].sort((x, y) => isIdentity(left[x]) - isIdentity(left[y]) || x - y);
+    for (const k of order) {
+      const st = left[k];
+      if (st === final && left.length > 1) continue;
+      const i = pool.indexOf(st.a);
+      if (i < 0) continue;
+      const rest = pool.filter((_, n) => n !== i);
+      const j = rest.indexOf(st.b);
+      if (j < 0) continue;
+      const nextPool = rest.filter((_, n) => n !== j).concat(st.result);
+      out.push(st);
+      if (go(nextPool, left.filter((_, n) => n !== k))) return true;
+      out.pop();
+    }
+    return false;
+  };
+  if (!go(tiles.slice(), steps.slice())) return null;
+  return out;
+}
+
+/** The 1 or 0 a use-up move spends. */
+export const spareOf = (s) => (s.op === '+' || s.op === '-' ? 0 : 1);
+
+/**
+ * Move each use-up step (× 1, + 0, …) onto a number of the last step, just before it, so real moves can
+ * come first, and the move never needs a number that is already used: "280 × 1" instead of "6 × 1".
+ */
+export function deferUseUps(steps) {
+  const final = steps[steps.length - 1];
+  const body = steps.slice(0, -1);
+  if (!body.some(isIdentity)) return steps;
+  const moved = body.filter(isIdentity).map(st => spareOf(st) === 1
+    ? { a: final.a, op: '*', b: 1, result: final.a } : { a: final.a, op: '+', b: 0, result: final.a });
+  return [...body.filter(st => !isIdentity(st)), ...moved, final];
+}
+
+const USE_UP = {
+  1: 'You can use the 1 by multiplying any number by 1.',
+  0: 'You can use the 0 by adding it to any number.',
+};
+
+/**
+ * A progressive hint from the current tiles (level 1..5):
+ * 1 works backward from the target, 2 names the first number to make, 3 the pair, 4 shows that step,
+ * 5 the whole answer. `route`: steps from these tiles to follow (the puzzle's stored route, when the
+ * player is still on it). Otherwise a route is worked out: `useAll` aims at using every tile,
+ * `movesLeft` at the fewest-moves goal, which allows only this many more moves.
  * @returns {{level:number,text?:string,pair?:number[],op?:string,steps?:object[],expression?:string,done?:boolean,stuck?:boolean}}
  */
-/**
- * A progressive hint from the current tiles. `useAll`: aim at a route using every tile.
- * `movesLeft`: aim at the fewest-moves goal, which allows only this many more moves.
- */
-export function hint(tiles, target, level, { useAll = false, movesLeft } = {}) {
+export function hint(tiles, target, level, { useAll = false, movesLeft, route } = {}) {
   const lv = Math.min(5, Math.max(1, Math.floor(Number(level)) || 1));
   if (tiles.includes(target)) return { level: lv, done: true };
-  let steps;
-  if (useAll) {
+  let steps = route ?? null;
+  if (!steps && useAll) {
     steps = solveUsingAll(tiles, target);
     if (!steps) {
       return {
@@ -403,7 +457,7 @@ export function hint(tiles, target, level, { useAll = false, movesLeft } = {}) {
         text: `From here you can't use every number and still make ${target}. Undo your last step and try a different pair.`,
       };
     }
-  } else {
+  } else if (!steps) {
     const { reachable, solutions } = solve(tiles, target, { maxSolutions: 1 });
     if (!reachable) {
       return {
@@ -421,13 +475,18 @@ export function hint(tiles, target, level, { useAll = false, movesLeft } = {}) {
       };
     }
   }
-  const first = steps[0];
+  steps = orderRoute(tiles, deferUseUps(steps)) ?? orderRoute(tiles, steps) ?? steps;
+  const first = steps[0], last = steps[steps.length - 1];
   const pair = pairFor(tiles, first);
   if (lv === 1) {
     if (steps.length === 1) return { level: 1, text: `You can make ${target} in one step.` };
-    return { level: 1, text: `Try to make ${first.result} first.` };
+    return { level: 1, text: `Work backward: ${target} is ${last.a} ${OP_SYMBOLS[last.op]} ${last.b}.` };
   }
-  if (lv === 2) return { level: 2, op: first.op, text: `Try ${OP_NOUNS[first.op]} first.` };
+  if (lv === 2) {
+    const spare = isIdentity(first) ? null : steps.find(isIdentity);
+    const note = spare ? ` ${USE_UP[spareOf(spare)]}` : '';
+    return { level: 2, op: first.op, text: `Try to make ${first.result} first.${note}` };
+  }
   if (lv === 3) {
     return { level: 3, op: first.op, pair, text: `Try combining ${first.a} and ${first.b}.` };
   }

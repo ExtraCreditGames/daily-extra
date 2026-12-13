@@ -33,17 +33,33 @@
   .home h1 { font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.05; letter-spacing: -.035em; margin: 18px 0 8px; color: #fff; }
   .home .kicker { color: #d6e2e9; margin: 0; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 22px; }
-  .pcard { display: flex; flex-direction: row; gap: 12px; padding: 14px 16px 16px 12px; background: #0d3d57; border: 2px solid #3d6680; border-left: 8px solid var(--game); color: #fff; text-decoration: none; }
+  .pcard { display: grid; grid-template-columns: 1fr auto; align-content: start; column-gap: 10px; row-gap: 6px; padding: 12px 14px 12px 12px; background: #0d3d57; border: 2px solid #3d6680; border-left: 8px solid var(--game); color: #fff; text-decoration: none; }
   .pcard[data-type="word"] { --game: #ff9a6b; } .pcard[data-type="logic"] { --game: #5fd3c4; } .pcard[data-type="numbers"] { --game: #c4a8ff; } .pcard[data-type="links"] { --game: #9ad1a6; }
-  .pcard .txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
-  .pcard .gicon { flex: none; width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; color: var(--game); background: color-mix(in srgb, var(--game) 16%, transparent); }
+  .pcard .txt { display: contents; } /* name and icon share the first line, icon at the right; the description runs under the name */
+  .pcard .gicon { grid-row: 1; grid-column: 2; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--game); background: color-mix(in srgb, var(--game) 16%, transparent); }
   .pcard:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 #fcd257; }
   @media (prefers-reduced-motion: reduce) { .pcard:hover { transform: none; } }
-  .pcard .name { font-size: 1.3rem; font-weight: 900; letter-spacing: -.03em; color: #fcd257; }
-  .pcard .desc { color: #d6e2e9; }
-  .pcard .state { margin-top: auto; padding-top: 6px; font-size: .9rem; font-weight: 700; color: #9ad1a6; min-height: 1.6em; }
+  .pcard .name { grid-row: 1; grid-column: 1; align-self: center; font-size: 1.3rem; font-weight: 900; letter-spacing: -.03em; color: #fcd257; }
+  .pcard .desc { grid-column: 1 / -1; color: #d6e2e9; }
+  .pcard .state { grid-column: 1 / -1; font-size: .9rem; font-weight: 700; color: #9ad1a6; }
+  .pcard .state:empty { display: none; }
   .home :focus-visible { outline-color: #fcd257; }
-  .home .next { border-color: #3d6680; background: #0d3d57; }
+  .home .top { padding-top: 14px; }
+  .home main { padding-top: 6px; }
+  .home h1 { margin-top: 8px; font-size: clamp(1.75rem, 5.6vw, 2.6rem); text-wrap: balance; }
+  .home .kicker { margin-top: 6px; }
+  .home .cards { margin-top: 16px; }
+  .home .next.compact { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 0; border: 0; background: none; max-width: none; font-size: .92rem; color: #d6e2e9; }
+  .next.compact .label { display: inline; text-transform: none; letter-spacing: 0; font-size: inherit; font-weight: 700; color: #d6e2e9; }
+  .next.compact .next-when { font-size: inherit; font-weight: 400; letter-spacing: 0; }
+  .next.compact .moon { width: 20px; height: 20px; background: #0d3d57; box-shadow: none; }
+  .next.compact .moon::before { width: 11px; height: 11px; left: 4px; top: 5px; }
+  .next.compact .moon::after { width: 10px; height: 10px; left: 8px; top: 2px; background: #0d3d57; }
+  .to-top { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #0d3d57; border: 2px solid #d6e2e9; color: #fcd257; box-shadow: 0 2px 8px rgba(0,0,0,.35); z-index: 10; }
+  .to-top[hidden] { display: none; }
+  .home footer.foot { padding-bottom: 88px; } /* room so the button never covers the last line */
+  .to-top svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .to-top:hover { box-shadow: 3px 3px 0 #fcd257; }
   .home .label { color: #b9cdd8; }
   section.text { margin-top: 30px; padding-top: 6px; border-top: 1px solid #2a5570; }
   section.text h2 { color: #fff; }
@@ -59,7 +75,7 @@
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to the puzzles</a>
-<header class="top">
+<header class="top" id="top">
   <a class="brand" href="/">The Daily Extra</a>
   <nav aria-label="This page"><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
 </header>
@@ -68,7 +84,7 @@
   <p class="kicker">A few minutes a day. New puzzles at midnight, your time.</p>
   <div class="cards">
     <a class="pcard" href="/word/" data-type="word"><span class="gicon"><svg class="gicon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 19 7 5l4.5 14M4.1 14h5.8"/><circle cx="17" cy="15.5" r="3.6"/><path d="M20.6 11.6V19"/></svg></span><span class="txt"><span class="name">By Definition</span><span class="desc">Discover an interesting word.</span><span class="state"></span></span></a>
-    <a class="pcard" href="/logic/" data-type="logic"><span class="gicon"><svg class="gicon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M12 4v16M3 9.3h18M3 14.6h18"/><path d="M6.5 11.9h2M15 6.6h2.5"/></svg></span><span class="txt"><span class="name">Daily Logic</span><span class="desc">Give your deductive reasoning a little exercise.</span><span class="desc">Play with numbers or letters.</span><span class="state"></span></span></a>
+    <a class="pcard" href="/logic/" data-type="logic"><span class="gicon"><svg class="gicon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M12 4v16M3 9.3h18M3 14.6h18"/><path d="M6.5 11.9h2M15 6.6h2.5"/></svg></span><span class="txt"><span class="name">Daily Logic</span><span class="desc">Give your deductive reasoning a little exercise. Play with numbers or letters.</span><span class="state"></span></span></a>
     <a class="pcard" href="/numbers/" data-type="numbers"><span class="gicon"><svg class="gicon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="4" width="7" height="7" rx="1.5"/><rect x="14.5" y="4" width="7" height="7" rx="1.5"/><path d="M6 15.5v5M3.5 18h5M14.5 16.5h7M14.5 19.5h7"/></svg></span><span class="txt"><span class="name">Make It Count</span><span class="desc">Find a clever way to reach today’s number.</span><span class="state"></span></span></a>
   </div>
 
@@ -95,6 +111,7 @@
     <p><button type="button" id="clear">Clear puzzle notes on this device</button> <span id="clear-status" role="status"></span></p>
   </section>
 </main>
+<a class="to-top" id="to-top" href="#top" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg><span class="sr-only">Back to top</span></a>
 <footer class="foot">
   <p>The puzzles are free, with no ads and no accounts. <a href="https://github.com/ExtraCreditGames/daily-extra">The code is public</a>, so you can check how they work. Their design is informed by <a href="https://extracredit.games/research/">published research</a>. See <a href="https://extracredit.games/updates/">recent updates</a>.</p>
   <p><a href="https://extracredit.games/"><img class="ec-badge" src="/icons/badge.png" alt="" width="20" height="20">From the makers of Extra Credit Games</a>, free games for curious students · <a href="https://extracredit.games/support/">Give a little extra</a></p>

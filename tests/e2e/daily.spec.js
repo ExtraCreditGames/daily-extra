@@ -318,7 +318,7 @@ test('the next puzzle block shows after finishing and on the daily page only, an
   const set = page.locator('.next');
   await expect(set.locator('.label')).toHaveText('Next puzzles');
   await expect(set.locator('.next-when')).toHaveText('About 15 hours from now');
-  await expect(set).toContainText('midnight, your time');
+  await expect(page.locator('.kicker')).toContainText('midnight, your time');
   await expect(page.locator('body')).not.toContainText(/UTC|December|Saturday/);
   await page.goto('/word/');
   await expect(page.locator('#date')).toHaveText('Saturday, December 5');
@@ -1237,6 +1237,64 @@ test('home cards each have a stripe and an icon in their game color, and keep th
     await expect(card).toHaveAccessibleName(new RegExp(`^${PUZZLE_NAMES[t]}`));
   }
   expect(await axe(page)).toEqual([]);
+});
+
+test('home cards: the name starts the card with the icon at the right, the description under the name, and cards stay compact', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  for (const t of ['word', 'logic', 'numbers']) {
+    const r = await page.locator(`.pcard[data-type="${t}"]`).evaluate(c => {
+      const box = e => e.getBoundingClientRect();
+      return { icon: box(c.querySelector('.gicon')), name: box(c.querySelector('.name')), desc: box(c.querySelector('.desc')), card: box(c) };
+    });
+    expect(Math.abs(r.desc.left - r.name.left), t).toBeLessThanOrEqual(1);
+    expect(r.name.left - r.card.left, t).toBeLessThanOrEqual(24); // the stripe and padding only
+    expect(r.card.right - r.icon.right, t).toBeLessThanOrEqual(18); // icon at the right edge
+    expect(r.desc.top, t).toBeGreaterThanOrEqual(r.icon.bottom - 1);
+    expect(Math.abs((r.name.top + r.name.bottom) / 2 - (r.icon.top + r.icon.bottom) / 2), t).toBeLessThanOrEqual(3); // name beside the icon
+    expect(r.card.height, t).toBeLessThanOrEqual(t === 'logic' ? 150 : 96); // was 172 and 120–144 with the description beside the icon
+  }
+});
+
+test('home: Daily Logic\'s description is one paragraph, not two lines', async ({ page }) => {
+  await page.goto('/');
+  const d = page.locator('.pcard[data-type="logic"] .desc');
+  await expect(d).toHaveCount(1);
+  await expect(d).toHaveText('Give your deductive reasoning a little exercise. Play with numbers or letters.');
+});
+
+test('home: the next-puzzles note is one small line, not a box, and the cards start high on a phone', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-05T09:00:00-08:00') });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const n = page.locator('.next');
+  await expect(n).toHaveText(/^Next puzzles:?\s*About 15 hours from now\.?$/);
+  const r = await n.evaluate(e => { const s = getComputedStyle(e); return { h: e.getBoundingClientRect().height, border: parseFloat(s.borderTopWidth), moon: e.querySelector('.moon').getBoundingClientRect().height }; });
+  expect(r.h).toBeLessThanOrEqual(30); // was about 90
+  expect(r.border).toBe(0);
+  expect(r.moon).toBeLessThanOrEqual(22);
+  expect(await page.locator('.cards').evaluate(e => e.getBoundingClientRect().top)).toBeLessThanOrEqual(230);
+  expect(await axe(page)).toEqual([]);
+});
+
+test('home: a back-to-top button appears once you scroll down, and takes you to the top', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const up = page.getByRole('link', { name: 'Back to top' });
+  await expect(up).toBeHidden();
+  await page.locator('#privacy').scrollIntoViewIfNeeded();
+  await expect(up).toBeVisible();
+  const b = await up.boundingBox();
+  expect(b.width).toBeGreaterThanOrEqual(44); expect(b.height).toBeGreaterThanOrEqual(44);
+  expect(b.x + b.width).toBeGreaterThan(390 - 40); // bottom right
+  expect(b.y + b.height).toBeGreaterThan(844 - 60);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  const last = await page.locator('footer.foot p').last().boundingBox(), ub = await up.boundingBox();
+  expect(last.y + last.height).toBeLessThanOrEqual(ub.y); // at the very bottom the button sits below the footer text
+  expect(await axe(page)).toEqual([]);
+  await up.click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
+  await expect(up).toBeHidden();
 });
 
 test('privacy says clearing browser data clears progress and brings How to play back', async ({ page }) => {

@@ -1,7 +1,7 @@
 // Make It Count: player state (pure). Each tile has its own id so equal numbers stay separate.
 // Two-goal puzzles (those with a stored `useAll` route) can be solved in the fewest moves or using
 // every number. Reaching the target any way solves the puzzle; the player may then try the other way.
-import { applyOp, checkRoute, solve, solveUsingAll, hint } from './numbers.js';
+import { applyOp, checkRoute, solve, solveUsingAll, hint, orderRoute, deferUseUps, isIdentity, spareOf } from './numbers.js';
 
 /** True when the puzzle offers both goals. */
 export const twoGoals = (puzzle) => Array.isArray(puzzle?.useAll) && puzzle.useAll.length > 0;
@@ -105,8 +105,32 @@ export function hintFor(puzzle, state, level, goal) {
     return { level, stuck: true, text: "From here neither goal can be met. Undo your last step and try a different pair." };
   }
   const values = state.tiles.map(t => t.value);
-  if (goal === 'all') return hint(values, puzzle.target, level, { useAll: true });
-  return hint(values, puzzle.target, level, twoGoals(puzzle) ? { movesLeft: puzzle.shortest - state.history.length } : {});
+  const route = storedRoute(puzzle, state, goal);
+  if (goal === 'all') return hint(values, puzzle.target, level, { useAll: true, route });
+  return hint(values, puzzle.target, level, twoGoals(puzzle) ? { movesLeft: puzzle.shortest - state.history.length, route } : { route });
+}
+
+// Use-up moves (× 1, + 0) match each other: which number takes the 1 doesn't change the route.
+const sameStep = (x, y) => (isIdentity(x) && isIdentity(y) ? spareOf(x) === spareOf(y) : x.op === y.op && x.result === y.result &&
+  ((x.a === y.a && x.b === y.b) || ((x.op === '+' || x.op === '*') && x.a === y.b && x.b === y.a)));
+
+/**
+ * What is left of the puzzle's stored route for `goal`, while every move so far is one of its steps
+ * (so hints stay on one route, and Start over gives the same hints). Otherwise undefined: work one out.
+ */
+function storedRoute(puzzle, state, goal) {
+  const stored = goal === 'all' ? puzzle.useAll : puzzle.solution;
+  if (!Array.isArray(stored) || !stored.length) return undefined;
+  const left = stored.slice();
+  for (const move of plain(state.history)) {
+    const k = left.findIndex(st => sameStep(st, move));
+    if (k < 0) return undefined;
+    left.splice(k, 1);
+  }
+  const values = state.tiles.map(t => t.value);
+  const ordered = left.length ? orderRoute(values, deferUseUps(left)) ?? orderRoute(values, left) : null;
+  const r = ordered && checkRoute(values, puzzle.target, ordered);
+  return r?.ok && (goal !== 'all' || r.usesAll) ? ordered : undefined;
 }
 
 /** Show the published answer; play ends, with nothing held against the player. */

@@ -202,3 +202,60 @@ test('hintGoal aims at the goal still open after a solve', () => {
   t = play(two, t, [[1, '*', 2]]);
   assert.equal(N.hintFor(two, t, 1, 'fewest').stuck, true, 'an extra move rules out fewest moves on this try');
 });
+
+// 2026-12-12: the stored all-numbers route starts with 6 × 1, a move that only uses up the 1.
+const S = (a, op, b, result) => ({ a, op, b, result });
+const DEC12 = {
+  numbers: [1, 6, 8, 10, 20], target: 274, shortest: 3,
+  solution: [S(20, '+', 8, 28), S(28, '*', 10, 280), S(280, '-', 6, 274)],
+  useAll: [S(6, '*', 1, 6), S(20, '+', 8, 28), S(28, '*', 10, 280), S(280, '-', 6, 274)],
+};
+const ladder = (p, s, goal) => [1, 2, 3, 4, 5].map(l => N.hintFor(p, s, l, goal));
+
+test('hints: work backward first, then the first real move; a move that only uses up the 1 never leads', () => {
+  const [h1, h2, h3, h4, h5] = ladder(DEC12, N.createState(DEC12), 'all');
+  assert.equal(h1.text, 'Work backward: 274 is 280 − 6.');
+  assert.equal(h2.text, 'Try to make 28 first. You can use the 1 by multiplying any number by 1.');
+  assert.equal(h3.text, 'Try combining 20 and 8.');
+  assert.equal(h4.text, '20 + 8 = 28');
+  assert.deepEqual(h4.steps, [S(20, '+', 8, 28)]);
+  assert.equal(h5.steps.length, 4);
+  assert.ok(checkRoute(DEC12.numbers, 274, h5.steps).usesAll, 'the full answer still replays and uses every number');
+  assert.equal(ladder(DEC12, N.createState(DEC12), 'fewest')[1].text, 'Try to make 28 first.', 'no note when the route has no such move');
+});
+
+test('hints follow the stored route while the player does, so Start over gives the same hints', () => {
+  const start = ladder(DEC12, N.createState(DEC12), 'all').map(h => h.text);
+  let s = play(DEC12, N.createState(DEC12), [[8, '+', 20]]); // the same move, other order
+  assert.equal(N.hintFor(DEC12, s, 4, 'all').text, '28 × 10 = 280');
+  s = N.reset(DEC12, s);
+  assert.deepEqual(ladder(DEC12, s, 'all').map(h => h.text), start);
+});
+
+test('hints use the stored route even when the solver would pick another one', () => {
+  const numbers = [1, 3, 4, 4, 8], target = 99;
+  const { solutions } = solve(numbers, target, { maxSolutions: 10 });
+  const other = solutions.find(r => r[0].result !== solutions[0][0].result);
+  assert.ok(other, 'this puzzle has two different first moves');
+  const p = { numbers, target, shortest: other.length, solution: other };
+  assert.deepEqual(N.hintFor(p, N.createState(p), 4, 'fewest').steps, [other[0]]);
+});
+
+test('off the stored route, hints work out a new route from the current tiles', () => {
+  const s = play(DEC12, N.createState(DEC12), [[10, '*', 1]]); // also uses up the 1, but not the stored way
+  const h5 = N.hintFor(DEC12, s, 5, 'all');
+  assert.ok(checkRoute(s.tiles.map(t => t.value), 274, h5.steps).usesAll);
+  assert.equal(N.hintFor(DEC12, s, 4, 'all').text, '20 + 8 = 28');
+});
+
+test('a use-up move on a number needed later moves to the end: hints start with a real move and stay on the route', () => {
+  const p = { numbers: [1, 5, 6, 9, 100], target: 199, shortest: 3, // 2026-12-20
+    solution: [S(6, '+', 5, 11), S(11, '*', 9, 99), S(99, '+', 100, 199)],
+    useAll: [S(5, '*', 1, 5), S(6, '+', 5, 11), S(11, '*', 9, 99), S(100, '+', 99, 199)] };
+  let s = N.createState(p);
+  assert.equal(N.hintFor(p, s, 4, 'all').text, '6 + 5 = 11');
+  s = play(p, s, [[6, '+', 5], [11, '*', 9]]);
+  assert.equal(N.hintFor(p, s, 4, 'all').text, '100 × 1 = 100');
+  s = play(p, s, [[99, '*', 1]]); // the 1 on a different number still counts as the stored route
+  assert.equal(N.hintFor(p, s, 4, 'all').text, '100 + 99 = 199');
+});

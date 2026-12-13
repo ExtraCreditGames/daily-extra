@@ -161,10 +161,13 @@ test('hint: levels follow a real solution from the current tiles', () => {
   assert.ok(replay(tiles, h5.steps).includes(target));
   assert.equal(h5.text, toExpression(h5.steps, target));
   const first = h5.steps[0];
+  const last = h5.steps.at(-1);
   const h1 = hint(tiles, target, 1);
   assert.equal(h1.level, 1);
-  assert.match(h1.text, new RegExp(`make ${first.result} first`));
-  assert.equal(hint(tiles, target, 2).op, first.op);
+  assert.equal(h1.text, `Work backward: ${target} is ${last.a} ${OP_SYMBOLS[last.op]} ${last.b}.`);
+  const h2 = hint(tiles, target, 2);
+  assert.match(h2.text, new RegExp(`make ${first.result} first`));
+  assert.equal(h2.op, first.op);
   const h3 = hint(tiles, target, 3);
   assert.equal(tiles[h3.pair[0]], first.a);
   assert.equal(tiles[h3.pair[1]], first.b);
