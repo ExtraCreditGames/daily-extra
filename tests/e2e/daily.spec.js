@@ -12,6 +12,8 @@ const LONG_WORD_DAY = '2026-12-11'; // the longest sample word (12 letters)
 const puzzleFor = async (request, type, day = DAY) => (await (await request.get(`/content/${type}/${day.slice(0, 7)}.json`)).json()).puzzles.find(p => p.publicationDate === day);
 const open = async (page, type, day = type === 'links' ? LINKS_DAY : DAY) => { await page.goto(`/${type}/?date=${day}`); await expect(page.locator('#app .loading')).toHaveCount(0); };
 const fresh = async (page) => { await page.goto('/'); await page.evaluate(() => localStorage.clear()); };
+// Saved progress is pruned 14 days after a puzzle's date, so a test that reloads a sample day sets the clock to a day still inside that window.
+const keepSaves = (page) => page.clock.setSystemTime(new Date('2026-12-12T12:00:00-08:00'));
 
 /* ---------------- By Definition ---------------- */
 
@@ -113,7 +115,7 @@ test('word: after Reveal a letter, the first wrong check marks letters, never th
 
 test('word: marks are not saved, but they stay on after a reload', async ({ page, request }) => {
   const p = await puzzleFor(request, 'word');
-  await fresh(page); await open(page, 'word');
+  await keepSaves(page); await fresh(page); await open(page, 'word');
   const { w, bad } = wrongOf(p.word);
   await typeAll(page, w); await check(page);
   await page.reload(); await expect(page.locator('.slot').first()).toBeVisible();
@@ -332,7 +334,7 @@ test('word: reveal a letter, then the whole word; the card is the same full card
 
 test('word: an unfinished puzzle resumes after a reload, and a finished one stays finished', async ({ page, request }) => {
   const p = await puzzleFor(request, 'word');
-  await fresh(page); await open(page, 'word');
+  await keepSaves(page); await fresh(page); await open(page, 'word');
   await page.locator('h1').click(); await page.keyboard.type(p.word.slice(0, 3));
   await page.reload(); await expect(page.locator('.slot').first()).toBeVisible();
   await expect(page.locator('.slot[data-i="2"]')).toHaveText(p.word[2].toUpperCase());
@@ -612,7 +614,7 @@ test('numbers: hints grow step by step and the last one solves it; reveal shows 
 });
 
 test('numbers: a worked example shows what to do, and asking for the answer checks first because it ends the puzzle', async ({ page }) => {
-  await fresh(page); await open(page, 'numbers');
+  await keepSaves(page); await fresh(page); await open(page, 'numbers');
   const ex = page.locator('.example');
   await expect(ex).toBeVisible();
   await expect(ex).toContainText('Make 30');
@@ -635,7 +637,7 @@ const TWO = '2026-12-10'; // first two-goal day
 
 test('numbers (two goals): both goals are listed; a shortest solve ticks one and offers the other way', async ({ page, request }) => {
   const p = await puzzleFor(request, 'numbers', TWO);
-  await fresh(page); await open(page, 'numbers', TWO);
+  await keepSaves(page); await fresh(page); await open(page, 'numbers', TWO);
   const goals = page.locator('#app > .goals li');
   await expect(goals).toHaveText([`Fewest moves (${p.shortest} moves)`, `Use all ${p.numbers.length === 4 ? 'four' : 'five'} numbers`]);
   await expect(page.locator('.rules')).toContainText('For the second goal, use every number.');
@@ -662,7 +664,7 @@ test('numbers (two goals): both goals are listed; a shortest solve ticks one and
 
 test('numbers (two goals): hints aim at the open goal, and asking for the answer shows only the unmet one', async ({ page, request }) => {
   const p = await puzzleFor(request, 'numbers', TWO);
-  await fresh(page); await open(page, 'numbers', TWO);
+  await keepSaves(page); await fresh(page); await open(page, 'numbers', TWO);
   await play(page, p.solution);
   await page.getByRole('button', { name: 'Try the other way' }).click();
   for (let k = 1; k <= 5; k++) await page.locator('#hint').click();
@@ -1033,7 +1035,7 @@ test('links: today\'s meaning opens and closes, and help is free', async ({ page
 
 test('links: progress survives a reload', async ({ page, request }) => {
   const p = await puzzleFor(request, 'links', LDAY);
-  await fresh(page); await openLinks(page);
+  await keepSaves(page); await fresh(page); await openLinks(page);
   await tapWords(page, p.antonyms);
   await page.reload(); await expect(page.locator('#app .loading')).toHaveCount(0);
   await expect(page.locator('.tile.found.antonyms')).toHaveCount(5);
@@ -1155,7 +1157,7 @@ test('links: help says so when every word of a set is already outlined', async (
 
 test('links: a restored selection is listed, and look-up mode still says what is selected', async ({ page, request }) => {
   const p = await puzzleFor(request, 'links', LDAY);
-  await fresh(page); await openLinks(page);
+  await keepSaves(page); await fresh(page); await openLinks(page);
   await tapWords(page, p.decoys.slice(0, 2));
   await page.reload(); await expect(page.locator('#app .loading')).toHaveCount(0);
   await expect(page.locator('#status')).toHaveText(`${p.decoys[0].word}, ${p.decoys[1].word}`);
