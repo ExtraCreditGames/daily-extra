@@ -1488,3 +1488,13 @@ test('logic: How to play has a worked example for people new to this kind of puz
   await expect(ex).toContainText('The empty square in that row must be 3.');
   await expect(ex.locator('.example-note')).toHaveText('Look for a row, column, or region that is nearly full, and start there.');
 });
+
+test('the "Cleared" message sits on its own line below the button, with room between them', async ({ page }) => {
+  await fresh(page); await page.goto(`/?date=${DAY}`);
+  const button = page.getByRole('button', { name: 'Clear puzzle notes on this device' });
+  await button.click();
+  const status = page.locator('#clear-status');
+  await expect(status).toContainText('Cleared');
+  const [b, s] = [await button.boundingBox(), await status.boundingBox()];
+  expect(s.y - (b.y + b.height)).toBeGreaterThanOrEqual(8);
+});

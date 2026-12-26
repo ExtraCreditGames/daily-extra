@@ -46,6 +46,7 @@ h1 { margin: 6px 0 2px; font-size: clamp(2rem, 7vw, 2.6rem); font-weight: 900; l
 .kicker { margin: 0 0 18px; color: var(--muted); }
 h2 { font-size: .8rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin: 28px 0 8px; }
 .loading, .missing { color: var(--muted); }
+.clear-status { margin: 12px 0 0; }
 
 button { font: inherit; color: var(--ink); background: var(--tile); border: 2px solid var(--line); padding: 8px 14px; min-height: 44px; font-weight: 700; cursor: pointer; }
 /* The lift is only for a mouse: on touch screens a target never moves under a finger. */
