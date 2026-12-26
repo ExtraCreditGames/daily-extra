@@ -41,6 +41,11 @@ startPage('logic', (ctx) => {
   const usedUp = (d, except = -1) => state.grid.filter((v, i) => v === d && i !== except).length >= 6;
 
   const help = howToPlay(ctx, 'How to play',
+    h('div', { class: 'panel example' },
+      h('span', { class: 'label', text: 'Example' }),
+      h('p', { text: 'A row already has 1, 2, 4, 5, and 6.' }),
+      h('p', { text: 'The empty square in that row must be 3.' }),
+      h('p', { class: 'example-note', text: 'Look for a row, column, or region that is nearly full, and start there.' })),
     h('p', { text: 'Choose a square, then a number or letter. Arrow keys move around the grid; type to fill, 0 or Backspace to erase, N to switch notes on or off.' }),
     h('p', { text: 'You can play with numbers or letters. The puzzle is the same either way, and you can switch at any time.' }),
           h('p', { text: 'Notes let you jot down what a square might be. When you place a number or letter, it disappears from the notes in its row, column, and region, and Undo brings them back. Hints explain the reasoning one step at a time, and you decide whether to use them. Mistakes are never counted.' }));

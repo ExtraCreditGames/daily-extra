@@ -1479,3 +1479,12 @@ test('the main action button is the orange accent with dark text, in light and d
     expect((hi + 0.05) / (lo + 0.05), scheme).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+test('logic: How to play has a worked example for people new to this kind of puzzle', async ({ page }) => {
+  await fresh(page); await open(page, 'logic');
+  const ex = page.locator('.example');
+  await expect(ex).toBeVisible();
+  await expect(ex).toContainText('A row already has 1, 2, 4, 5, and 6.');
+  await expect(ex).toContainText('The empty square in that row must be 3.');
+  await expect(ex.locator('.example-note')).toHaveText('Look for a row, column, or region that is nearly full, and start there.');
+});
