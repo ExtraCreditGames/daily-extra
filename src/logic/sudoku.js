@@ -1,4 +1,4 @@
-// Daily Logic: 6×6 Sudoku engine, human-style solver and hint generator.
+// Six of One: 6×6 Sudoku engine, human-style solver and hint generator.
 // Pure functions. Grids are arrays of 36 integers (0 = empty), index = row * 6 + col.
 // Regions are 2 rows × 3 columns: region = floor(row / 2) * 2 + floor(col / 3).
 import { symbolsFor } from './symbols.js';

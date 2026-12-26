@@ -1,4 +1,4 @@
-// Daily Logic: the page. A 6×6 grid; arrow keys or taps to move, digits (or letters) or the pad to fill.
+// Six of One: the page. A 6×6 grid; arrow keys or taps to move, digits (or letters) or the pad to fill.
 // Played with numbers or letters (A E I O U Y); the grid and saved progress always hold 1 to 6.
 import { startPage, howToPlay } from '../core/page.js';
 import { $, h, announce } from '../core/dom.js';

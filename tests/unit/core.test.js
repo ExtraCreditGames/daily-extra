@@ -159,7 +159,7 @@ test('loadPuzzle: finds the exact date, never another day, and survives bad file
 
 test('share text: name, date and link only; no score, count or answer', async () => {
   assert.equal(shareText('word', '2026-12-10', 'en-US'), "The Daily Extra — By Definition, December 10, 2026\nLearned today's word.\ndailyextra.fun/word/");
-  assert.equal(shareText('logic', '2026-12-10', 'en-GB').split('\n')[0], 'The Daily Extra — Daily Logic, 10 December 2026');
+  assert.equal(shareText('logic', '2026-12-10', 'en-GB').split('\n')[0], 'The Daily Extra — Six of One, 10 December 2026');
   for (const type of Object.keys(PUZZLES)) {
     const t = shareText(type, '2026-12-10', 'en-US');
     assert.match(t, /^The Daily Extra — /);
@@ -213,7 +213,7 @@ test('store: "How to play" is remembered per puzzle type, only on this device, a
   assert.equal(createStore(s, { today: '2026-12-08' }).helpSeen('logic'), false);
 });
 
-test('store: remembers how Daily Logic is played, and nothing else', () => {
+test('store: remembers how Six of One is played, and nothing else', () => {
   const s = mem();
   const st = createStore(s, { today: '2026-12-09' });
   assert.equal(st.getPref('logicSymbols'), null);

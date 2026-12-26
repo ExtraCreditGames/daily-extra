@@ -1,4 +1,4 @@
-// Daily Logic's two ways to play: with the numbers 1 to 6, or with the letters A, E, I, O, U, and Y.
+// Six of One's two ways to play: with the numbers 1 to 6, or with the letters A, E, I, O, U, and Y.
 // The puzzle, its solution, and saved progress always use 1 to 6; only what the player sees changes.
 
 const LETTERS = ['', 'A', 'E', 'I', 'O', 'U', 'Y'];

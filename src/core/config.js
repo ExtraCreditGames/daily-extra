@@ -18,7 +18,7 @@ export const PUZZLES = {
     shareLine: "Learned today's word.",
   },
   logic: {
-    name: 'Daily Logic',
+    name: 'Six of One',
     path: '/logic/',
     blurb: 'Give your deductive reasoning a little exercise.',
     shareLine: 'A little daily logic, complete.',

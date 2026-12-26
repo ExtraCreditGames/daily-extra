@@ -478,7 +478,7 @@ test('the new name is used everywhere a player can see it', async ({ page }) => 
   }
 });
 
-/* ---------------- Daily Logic ---------------- */
+/* ---------------- Six of One ---------------- */
 
 async function fillGrid(page, p, { pad = false } = {}) {
   for (let i = 0; i < 36; i++) {
@@ -851,7 +851,7 @@ test('word: solving with Enter while a letter has focus lands on the closing mes
   await expect(page.locator('#closing-h')).toBeFocused();
 });
 
-/* ---------------- Daily Logic with letters ---------------- */
+/* ---------------- Six of One with letters ---------------- */
 
 const LETTER = ['', 'A', 'E', 'I', 'O', 'U', 'Y'];
 
@@ -1322,7 +1322,7 @@ test('logic: the number pad turns gray in notes mode and back to black when note
   expect(await axe(page)).toEqual([]);
 });
 
-const PUZZLE_NAMES = { word: 'By Definition', logic: 'Daily Logic', numbers: 'Make It Count', links: 'Same Difference' };
+const PUZZLE_NAMES = { word: 'By Definition', logic: 'Six of One', numbers: 'Make It Count', links: 'Same Difference' };
 const GAME_RGB = { word: [255, 154, 107], logic: [95, 211, 196], numbers: [196, 168, 255], links: [154, 209, 166] }; // dark mode and home cards
 const GAME_RGB_LIGHT = { word: [238, 106, 46], logic: [31, 158, 142], numbers: [154, 120, 240], links: [69, 158, 92] }; // deeper, so the band shows on white
 
@@ -1384,7 +1384,7 @@ test('home cards: the name starts the card with the icon at the right, the descr
   }
 });
 
-test('home: Daily Logic\'s description is one paragraph, not two lines', async ({ page }) => {
+test('home: Six of One\'s description is one paragraph, not two lines', async ({ page }) => {
   await page.goto('/');
   const d = page.locator('.pcard[data-type="logic"] .desc');
   await expect(d).toHaveCount(1);

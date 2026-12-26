@@ -2,7 +2,7 @@
   "name": "a-little-extra",
   "version": "0.1.0",
   "private": true,
-  "description": "The Daily Extra: small daily puzzles (By Definition, Daily Logic, Make It Count). Part of Extra Credit.",
+  "description": "The Daily Extra: small daily puzzles (By Definition, Six of One, Make It Count). Part of Extra Credit.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {

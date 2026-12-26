@@ -142,7 +142,7 @@ body.word main { touch-action: manipulation; } /* no double-tap zoom anywhere in
 .card .extra { margin-top: 14px; padding-top: 10px; border-top: 2px dashed var(--line); }
 .card .finish { margin: 0 0 6px; font-size: .9rem; color: var(--soft); }
 
-/* ---------- Daily Logic ---------- */
+/* ---------- Six of One ---------- */
 .sudoku { display: grid; grid-template-columns: repeat(6, var(--c)); --c: min(13vw, 58px); border: 3px solid var(--line); width: max-content; margin: 14px 0; background: var(--line); gap: 1px; }
 .cell { width: var(--c); height: var(--c); min-height: 0; padding: 0; border: 0; background: var(--tile); font-size: calc(var(--c) * .5); font-weight: 700; position: relative; display: flex; align-items: center; justify-content: center; }
 .cell:hover:not(:disabled) { box-shadow: none; transform: none; }
@@ -161,7 +161,7 @@ body.word main { touch-action: manipulation; } /* no double-tap zoom anywhere in
 .pad button { font-size: 1.2rem; padding: 6px 0; }
 .pad.notes-mode button { color: var(--muted); font-weight: 600; } /* notes mode: the pad looks like the notes it writes */
 .toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-/* Daily Logic's "Play with" switch. Both halves keep one width and weight, so switching never moves anything. */
+/* Six of One's "Play with" switch. Both halves keep one width and weight, so switching never moves anything. */
 .modes { display: flex; align-items: center; gap: 10px; margin: -6px 0 16px; }
 .mode-label { font-weight: 700; }
 .seg { display: inline-flex; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
