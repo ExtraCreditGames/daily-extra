@@ -108,6 +108,13 @@ startPage('logic', (ctx) => {
     render('#hint');
     announce(hintText().join(' '));
   }
+  // The box's own "Explain more" button, so the Hint button keeps one label and never moves.
+  function explainMore() {
+    if (hintOut?.kind !== 'step' || hintStage >= 3) return;
+    hintStage += 1;
+    render(hintStage >= 3 ? '#apply' : '#explain');
+    announce(hintText().join(' '));
+  }
   function hintText() {
     if (!hintOut) return [];
     if (hintOut.kind !== 'step') return [hintOut.text ?? ''];
@@ -168,13 +175,14 @@ startPage('logic', (ctx) => {
           h('button', { type: 'button', id: 'erase', onclick: () => enter(0), text: 'Erase' }),
           h('button', { type: 'button', id: 'pencil', class: 'toggle', 'aria-pressed': String(pencil), onclick: () => { pencil = !pencil; render('#pencil'); }, text: pencil ? 'Notes: on' : 'Notes: off' }),
           h('button', { type: 'button', id: 'undo', disabled: !state.history.length, onclick: undo, text: 'Undo' }),
+          h('button', { type: 'button', id: 'hint', onclick: hint, text: 'Hint' }),
           h('button', { type: 'button', id: 'restart', onclick: restart, text: 'Start over' })),
         h('div', { class: 'row', role: 'group', 'aria-label': 'Help' },
-          h('button', { type: 'button', id: 'hint', onclick: hint, text: hintOut?.kind === 'step' && hintStage < 3 ? 'Explain more' : 'Hint' }),
           h('button', { type: 'button', id: 'conflicts', class: 'toggle', 'aria-pressed': String(state.showConflicts), onclick: () => { state.showConflicts = !state.showConflicts; save(); render('#conflicts'); }, text: state.showConflicts ? 'Show clashes: on' : 'Show clashes: off' }),
           h('button', { type: 'button', id: 'reveal', onclick: reveal, text: 'Show the solution' })),
         hintOut ? h('div', { class: 'panel hintbox', id: 'hint-text' },
           ...hintText().map(t => h('p', { text: t })),
+          hintOut.kind === 'step' && hintStage < 3 ? h('button', { type: 'button', id: 'explain', onclick: explainMore, text: 'Explain more' }) : null,
           hintOut.kind === 'step' && hintStage >= 3 ? h('button', { type: 'button', id: 'apply', onclick: applyHint, text: `Put ${S.sym(hintOut.value)} there` }) : null) : null,
         help.top ? null : help.node(),
       );

@@ -531,6 +531,27 @@ test('logic: a hint explains step by step, and its number can be used', async ({
   await expect(page.locator(`.cell[data-i="${cell}"]`)).toHaveText(String(value));
 });
 
+test('logic: Hint sits right after Undo, keeps its label, and stays put when tapped on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await fresh(page); await open(page, 'logic');
+  const ids = await page.locator('.row').first().locator('button').evaluateAll(bs => bs.map(b => b.id));
+  expect(ids).toEqual(['erase', 'pencil', 'undo', 'hint', 'restart']);
+  const hint = page.locator('#hint');
+  // Layout position relative to the number pad: scrolling and the mouse-hover lift don't count as moving.
+  const where = () => hint.evaluate(b => { const p = document.querySelector('.pad'); return [b.offsetLeft - p.offsetLeft, b.offsetTop - p.offsetTop, b.offsetWidth]; });
+  const before = await where();
+  await hint.click();
+  await expect(hint).toHaveText('Hint');
+  await expect(page.locator('#explain')).toHaveText('Explain more');
+  expect(await where()).toEqual(before);
+  await page.locator('#explain').click();
+  await expect(page.locator('#explain')).toBeFocused();
+  await page.locator('#explain').click();
+  await expect(page.locator('#explain')).toHaveCount(0);
+  await expect(page.locator('#apply')).toBeFocused();
+  expect(await where()).toEqual(before);
+});
+
 test('logic: wrong numbers are allowed, shown as clashes (optional), and a hint points at them', async ({ page, request }) => {
   const p = await puzzleFor(request, 'logic');
   await fresh(page); await open(page, 'logic');
