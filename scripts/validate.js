@@ -16,7 +16,6 @@ import { validateEntry, sortedLetters, anagramMap } from '../src/word/entry.js';
 import { countSolutions, logicalSolve, conflicts } from '../src/logic/sudoku.js';
 import { applyOp, solve, checkRoute } from '../src/numbers/numbers.js';
 import { contentDir } from './content-dir.js';
-import { holidaysMissing } from './lib/holidays.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = contentDir();
@@ -139,7 +138,9 @@ if (report) {
     console.log(`         difficulty ${JSON.stringify(s.difficulty)}${s.review ? `  review ${JSON.stringify(s.review)}` : ''}${s.corrected ? `  corrected ${s.corrected}` : ''}`);
   }
   const holidaysFile = join(CONTENT.dir, 'word', 'holidays.json');
-  if (existsSync(holidaysFile) && lists.word) {
+  const HOLIDAYS_LIB = join(ROOT, 'scripts', 'lib', 'holidays.js'); // private, like the content it reads
+  if (existsSync(holidaysFile) && existsSync(HOLIDAYS_LIB) && lists.word) {
+    const { holidaysMissing } = await import(pathToFileURL(HOLIDAYS_LIB).href);
     const draftsDir = join(CONTENT.dir, 'word', 'drafts');
     const pinned = new Set(existsSync(draftsDir) ? readdirSync(draftsDir).filter(f => f.endsWith('.json'))
       .flatMap(f => JSON.parse(readFileSync(join(draftsDir, f), 'utf8'))).filter(e => e.date).map(e => e.date) : []);
