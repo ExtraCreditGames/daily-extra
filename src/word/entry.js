@@ -1,6 +1,8 @@
 // By Definition: rules for a word entry, shared by the content scripts and the tests.
 // An entry is the editorial content for one word; scheduling adds id, date and letters later.
 
+import { isDateKey } from '../core/date.js';
+
 export const BLANK = '_____';
 export const PARTS_OF_SPEECH = new Set(['noun', 'verb', 'adjective', 'adverb']);
 export const DIFFICULTIES = new Set(['accessible', 'moderate', 'challenging']);
@@ -59,7 +61,8 @@ export function validateEntry(e, { dict } = {}) {
     const listed = [...e.anagramsConsidered].sort();
     if (JSON.stringify(found) !== JSON.stringify(listed)) err(`anagramsConsidered must be exactly [${found.join(', ')}] (from the word list); then make sure the clues point only to "${w}"`);
   }
-  const known = new Set(['word', 'acceptedVariants', 'partOfSpeech', 'definition', 'contextClue', 'additionalClues', 'pronunciation', 'examples', 'synonyms', 'antonyms', 'usageNote', 'etymology', 'extra', 'difficulty', 'sources', 'reviewStatus', 'anagramsConsidered', 'notes']);
+  const known = new Set(['word', 'acceptedVariants', 'partOfSpeech', 'definition', 'contextClue', 'additionalClues', 'pronunciation', 'examples', 'synonyms', 'antonyms', 'usageNote', 'etymology', 'extra', 'difficulty', 'sources', 'reviewStatus', 'anagramsConsidered', 'notes', 'date']);
+  if (e.date !== undefined && !isDateKey(e.date)) err('date: a real day written YYYY-MM-DD (the day this word is pinned to)');
   for (const k of Object.keys(e)) if (!known.has(k)) err(`unknown field ${k}`);
   return errs;
 }

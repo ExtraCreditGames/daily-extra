@@ -1462,3 +1462,20 @@ test('privacy says clearing browser data clears progress and brings How to play 
   await page.goto('/');
   await expect(page.locator('#privacy')).toContainText('Clearing your browser’s history or site data also clears your progress and settings in these puzzles, and the How to play instructions will show again.');
 });
+
+test('the main action button is the orange accent with dark text, in light and dark mode', async ({ page }) => {
+  for (const scheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await fresh(page); await open(page, 'word');
+    const style = await page.locator('#check').evaluate(el => {
+      const s = getComputedStyle(el), root = getComputedStyle(document.documentElement);
+      const probe = document.createElement('i'); probe.style.color = root.getPropertyValue('--accent'); document.body.append(probe);
+      const accent = getComputedStyle(probe).color; probe.remove();
+      return { bg: s.backgroundColor, color: s.color, accent };
+    });
+    expect(style.bg, scheme).toBe(style.accent);
+    const lum = (rgb) => { const [r, g, b] = rgb.match(/\d+/g).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const [hi, lo] = [lum(style.bg), lum(style.color)].sort((a, b) => b - a);
+    expect((hi + 0.05) / (lo + 0.05), scheme).toBeGreaterThanOrEqual(4.5);
+  }
+});

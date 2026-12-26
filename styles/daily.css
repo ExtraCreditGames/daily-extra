@@ -51,7 +51,8 @@ button { font: inherit; color: var(--ink); background: var(--tile); border: 2px 
 /* The lift is only for a mouse: on touch screens a target never moves under a finger. */
 @media (hover: hover) and (pointer: fine) { button:hover:not(:disabled) { box-shadow: 3px 3px 0 var(--line); transform: translate(-1px, -1px); } }
 button:disabled { opacity: .45; cursor: default; }
-button.primary { background: var(--ink); color: var(--paper); }
+/* The main action (Check, Show the answer) is the accent orange with dark text, so it stands out from selected buttons, which are black. */
+button.primary { background: var(--accent); border-color: var(--accent); color: #111111; }
 button.quiet { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { button:hover:not(:disabled) { transform: none; } }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
