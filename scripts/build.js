@@ -40,6 +40,7 @@ function write(out, dir, types, pick) {
   }
   for (const [from, to] of [['favicon.ico', 'favicon.ico'], ['og-card.jpg', 'og-card.jpg'], ['icon-180.png', 'icons/apple-touch-icon.png'], ['icon-192.png', 'icons/icon-192.png'], ['icon-512.png', 'icons/icon-512.png'], ['icon-maskable-512.png', 'icons/icon-maskable-512.png']]) cpSync(join(BRAND, from), join(out, to));
   cpSync(join(ROOT, 'manifest.webmanifest'), join(out, 'manifest.webmanifest'));
+  cpSync(join(ROOT, '_redirects'), join(out, '_redirects'));
   cpSync(join(ROOT, 'brand', 'badge.png'), join(out, 'icons', 'badge.png'));
 }
 
