@@ -305,12 +305,15 @@ export function solve(numbers, target, { maxSolutions = 50 } = {}) {
 /**
  * A route that uses every starting number and ends on `target`, or null. The target may only appear
  * on the last step (the game stops as soon as it appears). Prefers a route where every move changes
- * something; only when there is none does it use up a 1 or 0 (× 1, + 0), unless `useUps` is false.
- * Among routes, prefers the smallest largest-intermediate.
+ * something and none gives one of its own numbers back (6 − 3 = 3), then allows giving back, and only
+ * then using up a 1 or 0 (× 1, + 0), unless `useUps` is false. No number along the way is above `maxMid`.
+ * Among equally good routes, prefers the smallest largest-intermediate.
  * @returns {{a:number,op:string,b:number,result:number}[]|null}
  */
-export function solveUsingAll(numbers, target, { useUps = true } = {}) {
-  return searchUsingAll(numbers, target, false) ?? (useUps ? searchUsingAll(numbers, target, true) : null);
+export function solveUsingAll(numbers, target, { useUps = true, maxMid = MAX_VALUE } = {}) {
+  return searchUsingAll(numbers, target, isGiveBack, maxMid)
+    ?? searchUsingAll(numbers, target, isIdentity, maxMid)
+    ?? (useUps ? searchUsingAll(numbers, target, () => false, maxMid) : null);
 }
 
 /**
@@ -322,11 +325,12 @@ export function timesOneShortcut(numbers, target) {
   return k >= 0 && !!solveUsingAll(numbers.filter((_, n) => n !== k), target);
 }
 
-function searchUsingAll(numbers, target, allowUseUps) {
+/** The best route using every number, without the moves `skip` rules out. */
+function searchUsingAll(numbers, target, skip, limit) {
   if (!Array.isArray(numbers) || numbers.length < 2 || !numbers.every(isValue) || !isValue(target)) return null;
   if (numbers.includes(target)) return null;
   const dead = new Set();
-  let best = null, bestScore = Infinity;
+  let best = null, bestScore = limit + 1;
   const steps = [];
   const dfs = (values, maxMid) => {
     if (values.length === 1) {
@@ -346,7 +350,7 @@ function searchUsingAll(numbers, target, allowUseUps) {
           if (!r.ok) continue;
           const rest = values.filter((_, k) => k !== i && k !== j);
           if (r.value === target && rest.length) continue;
-          if (!allowUseUps && isIdentity({ a, op, b })) continue;
+          if (skip({ a, op, b, result: r.value })) continue;
           const mid = rest.length ? Math.max(maxMid, r.value) : maxMid;
           if (mid >= bestScore) { any = true; continue; } // can't improve, but the state isn't dead
           steps.push({ a, op, b, result: r.value });
@@ -400,6 +404,9 @@ function pairFor(tiles, step) {
 export const isIdentity = (s) =>
   ((s.op === '*' || s.op === '/') && s.b === 1) || (s.op === '*' && s.a === 1) ||
   ((s.op === '+' || s.op === '-') && s.b === 0) || (s.op === '+' && s.a === 0);
+
+/** A move whose result is one of its own two numbers (6 − 3 = 3, 4 ÷ 2 = 2, 6 × 1 = 6): it only drops the other. */
+export const isGiveBack = (s) => s.result === s.a || s.result === s.b;
 
 /**
  * The same steps in an order that replays from `tiles`, with real moves before moves that only use up

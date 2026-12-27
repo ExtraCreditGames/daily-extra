@@ -1,7 +1,7 @@
 // Make It Count: two goals (fewest moves, use all the numbers).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { solveUsingAll, checkRoute, hint, solve, isIdentity, timesOneShortcut } from '../../src/numbers/numbers.js';
+import { solveUsingAll, checkRoute, hint, solve, isIdentity, isGiveBack, timesOneShortcut } from '../../src/numbers/numbers.js';
 import * as N from '../../src/numbers/game.js';
 
 const usesAllOf = (numbers, target, steps) => checkRoute(numbers, target, steps).usesAll;
@@ -34,6 +34,21 @@ test('solveUsingAll prefers a route where every move changes something, and fall
   const only = [1, 7, 7, 10, 12]; // 260 can't be made from all five without a use-up move
   assert.ok(solveUsingAll(only, 260).some(isIdentity));
   assert.equal(solveUsingAll(only, 260, { useUps: false }), null);
+});
+
+test('solveUsingAll avoids a move that gives one of its own numbers back, when it can', () => {
+  assert.equal(isGiveBack({ a: 6, op: '-', b: 3, result: 3 }), true);
+  assert.equal(isGiveBack({ a: 4, op: '/', b: 2, result: 2 }), true);
+  assert.equal(isGiveBack({ a: 7, op: '-', b: 3, result: 4 }), false);
+  const r = solveUsingAll([3, 6, 7, 8], 32); // 8 × (3 + 7 − 6), not 8 × (7 − (6 − 3))
+  assert.ok(usesAllOf([3, 6, 7, 8], 32, r));
+  assert.equal(r.some(isGiveBack), false);
+  assert.ok(solveUsingAll([2, 6, 7, 12], 30).some(isGiveBack), 'falls back when nothing else works');
+});
+
+test('solveUsingAll keeps every number along the way within maxMid', () => {
+  assert.equal(solveUsingAll([2, 5, 10], 30, { maxMid: 2 }), null); // needs 5 − 2 = 3 first
+  assert.equal(solveUsingAll([2, 5, 10], 30, { maxMid: 3 }).length, 2);
 });
 
 test('timesOneShortcut: the other numbers already make the target, so the 1 can just be multiplied in', () => {
