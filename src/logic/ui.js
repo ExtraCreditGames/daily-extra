@@ -40,15 +40,22 @@ startPage('logic', (ctx) => {
   }
   const usedUp = (d, except = -1) => state.grid.filter((v, i) => v === d && i !== except).length >= 6;
 
+  // A drawn row next to each step of the example, so the words have a picture (the text says it all for screen readers).
+  const exampleRow = (filled) => h('div', { class: 'ex-row', 'aria-hidden': 'true' },
+    ...[1, 2, 3, 4, 5, 6].map(d => h('span', { class: d === 3 ? (filled ? 'ex-cell found' : 'ex-cell empty') : 'ex-cell' }, d === 3 && !filled ? '' : String(d))));
   const help = howToPlay(ctx, 'How to play',
     h('div', { class: 'panel example' },
       h('span', { class: 'label', text: 'Example' }),
       h('p', { text: 'A row already has 1, 2, 4, 5, and 6.' }),
+      exampleRow(false),
       h('p', { text: 'The empty square in that row must be 3.' }),
+      exampleRow(true),
       h('p', { class: 'example-note', text: 'Look for a row, column, or region that is nearly full, and start there.' })),
-    h('p', { text: 'Choose a square, then a number or letter. Arrow keys move around the grid; type to fill, 0 or Backspace to erase, N to switch notes on or off.' }),
+    h('p', { text: 'Choose a square, then a number or letter.' }),
+    h('p', { text: 'On a keyboard, arrow keys move around the grid. Type to fill a square. Press 0 or Backspace to erase, and N to switch notes on or off.' }),
     h('p', { text: 'You can play with numbers or letters. The puzzle is the same either way, and you can switch at any time.' }),
-          h('p', { text: 'Notes let you jot down what a square might be. When you place a number or letter, it disappears from the notes in its row, column, and region, and Undo brings them back. Hints explain the reasoning one step at a time, and you decide whether to use them. Mistakes are never counted.' }));
+    h('p', { text: 'Notes let you jot down what a square might be. Placing a number or letter clears it from the notes in its row, column, and region. Undo brings those notes back.' }),
+    h('p', { text: 'Hints explain the reasoning one step at a time, and you decide whether to use them. Mistakes are never counted.' }));
 
   function fresh() { return { givens: givens.slice(), grid: givens.slice(), notes: Array(N).fill(0), history: [], showConflicts: true, status: 'in-progress', finish: null }; }
   function revive(s) {

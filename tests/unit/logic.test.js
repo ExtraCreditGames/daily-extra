@@ -188,9 +188,9 @@ test('nextHint: hidden single text names the blocking row and columns', () => {
   assert.equal(h.cell, 0);
   assert.equal(h.value, S[0]);
   assert.equal(h.look, 'Look at the top-left region.');
-  assert.match(h.explain, /row 2/);
-  assert.match(h.explain, /column 2/);
-  assert.match(h.explain, /column 3/);
+  assert.match(h.explain, /row 2/i);
+  assert.match(h.explain, /column 2/i);
+  assert.match(h.explain, /column 3/i);
   assert.match(h.answer, /must be 1\./);
 });
 

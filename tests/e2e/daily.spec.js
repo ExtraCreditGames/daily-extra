@@ -1253,6 +1253,38 @@ test('word: Hear it speaks the word in US English, without a stop call that iPho
   expect(await page.evaluate(() => window.__calls)).toEqual([['speak', p.word, 'en-US']]);
 });
 
+test('word: Hear it reads the definition aloud while you play, and is gone once the word is shown', async ({ page, request, browserName }) => {
+  test.skip(browserName === 'webkit', 'Playwright’s WebKit has no speech voices');
+  const p = await puzzleFor(request, 'word');
+  await page.addInitScript(() => { window.__calls = []; const s = window.speechSynthesis;
+    s.speak = (u) => window.__calls.push(['speak', u.text, u.lang]); s.cancel = () => window.__calls.push(['cancel']); });
+  await fresh(page); await open(page, 'word');
+  const listen = page.getByRole('button', { name: /^Hear it: the definition/ });
+  await expect(listen).toHaveText('Hear it'); // words on the button, next to the icon
+  await expect(page.locator('.panel-head')).toContainText('Definition'); // on the label's line
+  const box = await listen.boundingBox(); expect(box.height).toBeGreaterThanOrEqual(44);
+  await listen.click();
+  expect(await page.evaluate(() => window.__calls)).toEqual([['speak', p.definition, 'en-US']]);
+  await page.getByRole('button', { name: 'Reveal the word' }).click(); await page.getByRole('button', { name: 'Show it' }).click();
+  await expect(page.locator('#hear-def')).toHaveCount(0);
+});
+
+test('word: on a phone, the definition’s Hear it has the same silent-switch note', async ({ page, isMobile }) => {
+  await fresh(page); await open(page, 'word');
+  const info = page.locator('.hear-def').getByRole('button', { name: 'About the sound' });
+  if (!isMobile) { await expect(info).toHaveCount(0); return; }
+  await info.click();
+  await expect(page.locator('#def-sound-note')).toHaveText('If your phone is set to silent, the definition won’t play.');
+});
+
+test('no underlines on anything but links: the Play with switch and other buttons', async ({ page }) => {
+  await fresh(page); await open(page, 'logic');
+  const seg = page.locator('.seg button[aria-pressed="false"]').first();
+  await seg.hover();
+  expect(await seg.evaluate(e => getComputedStyle(e).textDecorationLine)).toBe('none');
+  expect(await page.evaluate(() => [...document.querySelectorAll('button')].filter(b => getComputedStyle(b).textDecorationLine.includes('underline') && !b.classList.contains('cell')).length)).toBe(0);
+});
+
 test('word: on a phone, a small info button next to Hear it explains the silent switch', async ({ page, isMobile }) => {
   await fresh(page); await open(page, 'word');
   await page.getByRole('button', { name: 'Reveal the word' }).click(); await page.getByRole('button', { name: 'Show it' }).click();
@@ -1481,7 +1513,7 @@ test('puzzle pages: the footer links share one line on desktop and split into tw
 
 test('privacy says clearing browser data clears progress and brings How to play back', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#privacy')).toContainText('Clearing your browser’s history or site data also clears your progress and settings in these puzzles, and the How to play instructions will show again.');
+  await expect(page.locator('#privacy')).toContainText('Clearing your browser’s history or site data also clears your progress and settings here. The How to play instructions will then show again.');
 });
 
 test('the main action button is the orange accent with dark text, in light and dark mode', async ({ page }) => {
@@ -1508,6 +1540,18 @@ test('logic: How to play has a worked example for people new to this kind of puz
   await expect(ex).toContainText('A row already has 1, 2, 4, 5, and 6.');
   await expect(ex).toContainText('The empty square in that row must be 3.');
   await expect(ex.locator('.example-note')).toHaveText('Look for a row, column, or region that is nearly full, and start there.');
+});
+
+test('logic: the example draws the row before and after, beside the words, hidden from screen readers', async ({ page }) => {
+  await fresh(page); await open(page, 'logic');
+  const rows = page.locator('.example .ex-row');
+  await expect(rows).toHaveCount(2);
+  for (let i = 0; i < 2; i++) await expect(rows.nth(i)).toHaveAttribute('aria-hidden', 'true');
+  expect(await rows.nth(0).locator('.ex-cell').allInnerTexts()).toEqual(['1', '2', '', '4', '5', '6']);
+  expect(await rows.nth(1).locator('.ex-cell').allInnerTexts()).toEqual(['1', '2', '3', '4', '5', '6']);
+  await expect(rows.nth(1).locator('.ex-cell.found')).toHaveText('3');
+  // each drawing sits right after the sentence it shows
+  expect(await page.locator('.example').evaluate(e => [...e.children].map(c => c.className || c.tagName))).toEqual(['label', 'P', 'ex-row', 'P', 'ex-row', 'example-note']);
 });
 
 test('the "Cleared" message sits on its own line below the button, with room between them', async ({ page }) => {

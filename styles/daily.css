@@ -121,6 +121,11 @@ body.word main { touch-action: manipulation; } /* no double-tap zoom anywhere in
 .example p { margin: 0 0 4px; }
 .example ol { margin: 0 0 4px; padding-left: 1.3em; font-weight: 700; font-variant-numeric: tabular-nums; }
 .example-note { color: var(--muted); font-size: .92rem; }
+.ex-row { display: flex; gap: 0; margin: 4px 0 10px; width: max-content; border: 2px solid var(--line); background: var(--line); }
+.ex-cell { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: var(--given); font-weight: 900; font-variant-numeric: tabular-nums; }
+.ex-cell + .ex-cell { margin-left: 1px; }
+.ex-cell.empty { background: var(--tile); }
+.ex-cell.found { background: var(--hl-strong); }
 .giveup { border-color: var(--warn); background: var(--warn-bg); }
 .giveup p { font-weight: 600; }
 
@@ -134,6 +139,13 @@ body.word main { touch-action: manipulation; } /* no double-tap zoom anywhere in
 .card .hear button svg path:first-child { fill: currentColor; }
 .card .hear button.info { color: var(--muted); font-size: 1.3rem; font-weight: 400; }
 .card .sound-note { margin: -6px 0 12px; font-size: .9rem; color: var(--muted); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hear-def { display: flex; align-items: center; margin: -10px -8px 4px 0; } /* a full 44px target, tucked into the panel's top padding */
+.listen { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: .95rem; padding: 0 12px; }
+.listen svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.listen svg path:first-child { fill: currentColor; }
+.hear-def button.info { min-height: 44px; min-width: 44px; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--muted); font-size: 1.3rem; font-weight: 400; }
+.panel .sound-note { margin: 6px 0 0; font-size: .9rem; color: var(--muted); }
 .card .def { font-size: 1.12rem; font-weight: 600; margin: 0 0 10px; }
 .card blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid var(--accent); color: var(--muted); }
 .card dl { margin: 12px 0 0; }
@@ -166,7 +178,9 @@ body.word main { touch-action: manipulation; } /* no double-tap zoom anywhere in
 .mode-label { font-weight: 700; }
 .seg { display: inline-flex; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
 .seg button { border: 0; border-radius: 0; width: 6.5rem; padding: 0; }
-.seg button:hover:not(:disabled) { box-shadow: none; transform: none; text-decoration: underline; }
+.seg button:hover:not(:disabled) { box-shadow: none; transform: none; }
+/* Underlines are kept for links, so hover shades the half instead. */
+.seg button:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--grid); }
 .seg button:focus-visible { outline-offset: -6px; } /* inside the rounded box, which clips anything outside it */
 .logic .kicker { display: grid; }
 .logic .kicker > span { grid-area: 1 / 1; }
@@ -211,8 +225,9 @@ body.links .kicker { margin: 0 0 4px; }
 .today-label { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
 .today-word { font-size: 1.75rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; }
 .today-rule { width: 40px; height: 3px; margin-top: 3px; border-radius: 2px; background: var(--accent); }
-.linkish { border: 0; background: none; min-height: 24px; padding: 0 6px; margin-top: 2px; font-size: .9rem; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
-.linkish:hover:not(:disabled) { box-shadow: none; transform: none; color: var(--accent-text); }
+/* A small outlined button: underlines are kept for links, so this toggle doesn't look like one. */
+.linkish { border: 2px solid var(--line); border-radius: 8px; background: none; min-height: 24px; padding: 0 8px; margin-top: 2px; line-height: 1.2; font-size: .9rem; font-weight: 600; color: var(--ink); }
+.linkish:hover:not(:disabled) { box-shadow: none; transform: none; background: var(--grid); }
 .meaning { margin: 2px 0 0; max-width: 34ch; text-align: center; }
 .meaning a { font-weight: 600; color: var(--accent-text); }
 .lgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; max-width: 360px; margin: 0 auto; }

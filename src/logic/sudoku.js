@@ -418,7 +418,9 @@ function describePlace(state, step, elimSteps, S) {
       const parts = reasons.map((r) =>
         r.unit
           ? `It can't be ${S.sym(r.digit)}, because ${unitName(r.unit)} already has ${S.withArticle(r.digit)}.`
-          : `It can't be ${S.sym(r.digit)}, because ${r.elimStep !== null && elimSteps[r.elimStep] ? elimClause(elimSteps[r.elimStep], S) : 'of the step above'}.`,
+          : r.elimStep !== null && elimSteps[r.elimStep]
+            ? `It can't be ${S.sym(r.digit)}. ${cap(elimClause(elimSteps[r.elimStep], S))}.`
+            : `It can't be ${S.sym(r.digit)}, because of the step above.`,
       );
       parts[0] = parts[0].replace(/^It can't/, "The highlighted square can't");
       explain = `${cap(name)} is missing ${listAnd(missing.map(S.sym))}. ${parts.join(' ')}`;
@@ -434,7 +436,8 @@ function describePlace(state, step, elimSteps, S) {
       if (units.length) why.push(`${listAnd(units.map(unitName))} already ${units.length === 1 ? 'has' : 'have'} that ${S.one}`);
       for (const ref of elimRefs) why.push(ref >= 0 && elimSteps[ref] ? `${elimClause(elimSteps[ref], S)}` : 'the step above rules it out');
       const needs = missing.length === 1 ? `still needs ${S.sym(missing[0])}` : `still needs ${listAnd(missing.map(S.sym))}`;
-      explain = `${cap(name)} ${needs}. ${missing.length === 1 ? 'It' : `One of those ${S.many}`} fits in only one square here. Every other empty square in ${name} is ruled out for it, because ${why.join(', and ')}.`;
+      // One short sentence per reason, so no sentence runs long (plain-language guideline: under about 18 words).
+      explain = `${cap(name)} ${needs}. ${missing.length === 1 ? 'It' : `One of those ${S.many}`} fits in only one square here. Every other empty square in ${name} is ruled out for it. ${why.map((w) => `${cap(w)}.`).join(' ')}`;
     }
   }
   if (elimSteps.length) {

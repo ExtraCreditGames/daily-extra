@@ -6,6 +6,30 @@ import { BLANK } from './entry.js';
 
 const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
+
+// A speaker icon, drawn inline so it takes the text colour.
+function speakerIcon() {
+  const ns = 'http://www.w3.org/2000/svg'; const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+  for (const d of ['M4 9h4l5-4v14l-5-4H4z', 'M16 8.5a5 5 0 0 1 0 7', 'M18.5 6a8.5 8.5 0 0 1 0 12']) { const path = document.createElementNS(ns, 'path'); path.setAttribute('d', d); svg.append(path); }
+  return svg;
+}
+
+// Spoken in the device's own voice: nothing is sent anywhere.
+function speak(text) {
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US';
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); // only when something is playing: iPhone Safari can drop a speak() that follows cancel()
+  speechSynthesis.speak(u);
+}
+
+// Phones mute spoken words when set to silent, and a web page can't change that: say so, on touch devices.
+function silentNote(id, what) {
+  if (!matchMedia('(pointer: coarse)').matches) return { info: null, note: null };
+  const note = h('p', { class: 'sound-note', id, hidden: true, text: `If your phone is set to silent, ${what} won’t play.` });
+  const info = h('button', { type: 'button', class: 'quiet info', 'aria-label': 'About the sound', 'aria-controls': id, 'aria-expanded': 'false',
+    onclick: (e) => { const open = note.hidden; note.hidden = !open; e.currentTarget.setAttribute('aria-expanded', String(open)); } }, 'ⓘ');
+  return { info, note };
+}
 
 startPage('word', (ctx) => {
   const { puzzle } = ctx;
@@ -66,7 +90,7 @@ startPage('word', (ctx) => {
     const nodes = [
       h('p', { class: 'kicker', text: `Today's word has ${NUMBERS[n] ?? n} letters.` }),
       !done && help.top ? help.node() : null,
-      h('div', { class: 'panel' }, h('span', { class: 'label', text: 'Definition' }), h('p', { class: 'definition', text: puzzle.definition })),
+      definitionPanel(done),
       slots,
       done ? null : bank,
       h('p', { class: `status${message?.good ? ' good' : ''}`, id: 'status', role: 'status', text: message?.text ?? '' }),
@@ -149,17 +173,23 @@ startPage('word', (ctx) => {
     message = { text: `The word is ${puzzle.word.toUpperCase()}.` }; save(); render(); announce(message.text);
   }
 
+  // The definition, with a button that reads it aloud while you play (the word card reads the word itself).
+  function definitionPanel(done) {
+    const listen = canSpeak && !done
+      ? h('button', { type: 'button', id: 'hear-def', class: 'listen', onclick: () => speak(puzzle.definition), 'aria-label': 'Hear it: the definition, read in your device’s voice' }, speakerIcon(), 'Hear it')
+      : null;
+    const { info, note } = listen ? silentNote('def-sound-note', 'the definition') : {};
+    // The button shares the label's line, so the letters and Check stay on a phone's first screen.
+    return h('div', { class: 'panel' },
+      h('div', { class: 'panel-head' }, h('span', { class: 'label', text: 'Definition' }), listen ? h('span', { class: 'hear-def' }, listen, info) : null),
+      h('p', { class: 'definition', text: puzzle.definition }),
+      note);
+  }
+
   function wordCard() {
     const p = puzzle.pronunciation;
-    // A speaker icon to tap, drawn inline so it takes the text colour.
-    const speaker = () => { const ns = 'http://www.w3.org/2000/svg'; const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
-      for (const d of ['M4 9h4l5-4v14l-5-4H4z', 'M16 8.5a5 5 0 0 1 0 7', 'M18.5 6a8.5 8.5 0 0 1 0 12']) { const path = document.createElementNS(ns, 'path'); path.setAttribute('d', d); svg.append(path); }
-      return svg; };
-    const say = 'speechSynthesis' in window ? h('button', { type: 'button', class: 'quiet icon', onclick: () => { const u = new SpeechSynthesisUtterance(puzzle.word); u.lang = 'en-US'; if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); speechSynthesis.speak(u); /* iPhone Safari can drop a speak() that follows cancel() */ }, 'aria-label': `Hear it: ${puzzle.word}, in your device's voice` }, speaker()) : null;
-    // Phones mute spoken words when set to silent, and a web page can't change that: say so, on touch devices.
-    const soundNote = say && matchMedia('(pointer: coarse)').matches ? h('p', { class: 'sound-note', id: 'sound-note', hidden: true, text: 'If your phone is set to silent, the word won’t play.' }) : null;
-    const soundInfo = soundNote ? h('button', { type: 'button', class: 'quiet info', 'aria-label': 'About the sound', 'aria-controls': 'sound-note', 'aria-expanded': 'false',
-      onclick: (e) => { const open = soundNote.hidden; soundNote.hidden = !open; e.currentTarget.setAttribute('aria-expanded', String(open)); } }, 'ⓘ') : null;
+    const say = canSpeak ? h('button', { type: 'button', class: 'quiet icon', onclick: () => speak(puzzle.word), 'aria-label': `Hear it: ${puzzle.word}, in your device's voice` }, speakerIcon()) : null;
+    const { info: soundInfo, note: soundNote } = say ? silentNote('sound-note', 'the word') : {};
     const dl = h('dl');
     const item = (t, v) => { if (v) dl.append(h('dt', { text: t }), h('dd', { text: v })); };
     item('Similar words', puzzle.synonyms?.join(', '));
