@@ -1,7 +1,7 @@
 // Make It Count: two goals (fewest moves, use all the numbers).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { solveUsingAll, checkRoute, hint, solve } from '../../src/numbers/numbers.js';
+import { solveUsingAll, checkRoute, hint, solve, isIdentity, timesOneShortcut } from '../../src/numbers/numbers.js';
 import * as N from '../../src/numbers/game.js';
 
 const usesAllOf = (numbers, target, steps) => checkRoute(numbers, target, steps).usesAll;
@@ -25,6 +25,22 @@ test('solveUsingAll never reaches the target before the last step (the game woul
   // 6 × 5 = 30 then 30 × 1 would pass through 30 early; a valid route must avoid that.
   const r = solveUsingAll([1, 5, 6], 30);
   if (r) for (const s of r.slice(0, -1)) assert.notEqual(s.result, 30);
+});
+
+test('solveUsingAll prefers a route where every move changes something, and falls back to using up the 1', () => {
+  const r = solveUsingAll([1, 2, 4, 5], 13); // 2 × 5 + 4 − 1, not 4 × 2 × 1 + 5
+  assert.ok(usesAllOf([1, 2, 4, 5], 13, r));
+  assert.equal(r.some(isIdentity), false);
+  const only = [1, 7, 7, 10, 12]; // 260 can't be made from all five without a use-up move
+  assert.ok(solveUsingAll(only, 260).some(isIdentity));
+  assert.equal(solveUsingAll(only, 260, { useUps: false }), null);
+});
+
+test('timesOneShortcut: the other numbers already make the target, so the 1 can just be multiplied in', () => {
+  assert.equal(timesOneShortcut([1, 7, 7, 10, 12], 260), true);
+  assert.equal(timesOneShortcut([1, 2, 4, 5], 13), true);
+  assert.equal(timesOneShortcut([1, 2, 5, 10], 45), false, 'here the 1 has to do real work');
+  assert.equal(timesOneShortcut([2, 6, 7, 10], 80), false, 'no 1');
 });
 
 test('checkRoute replays steps and reports moves and whether every number was used', () => {

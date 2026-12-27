@@ -304,11 +304,25 @@ export function solve(numbers, target, { maxSolutions = 50 } = {}) {
 
 /**
  * A route that uses every starting number and ends on `target`, or null. The target may only appear
- * on the last step (the game stops as soon as it appears). Identity moves (× 1, + 0) are allowed here,
- * since a 1 or 0 still has to be used. Among routes, prefers the smallest largest-intermediate.
+ * on the last step (the game stops as soon as it appears). Prefers a route where every move changes
+ * something; only when there is none does it use up a 1 or 0 (× 1, + 0), unless `useUps` is false.
+ * Among routes, prefers the smallest largest-intermediate.
  * @returns {{a:number,op:string,b:number,result:number}[]|null}
  */
-export function solveUsingAll(numbers, target) {
+export function solveUsingAll(numbers, target, { useUps = true } = {}) {
+  return searchUsingAll(numbers, target, false) ?? (useUps ? searchUsingAll(numbers, target, true) : null);
+}
+
+/**
+ * True when the numbers other than a 1 already make the target, all of them used: the 1 can simply be
+ * multiplied in, so using every number is the same answer again.
+ */
+export function timesOneShortcut(numbers, target) {
+  const k = numbers.indexOf(1);
+  return k >= 0 && !!solveUsingAll(numbers.filter((_, n) => n !== k), target);
+}
+
+function searchUsingAll(numbers, target, allowUseUps) {
   if (!Array.isArray(numbers) || numbers.length < 2 || !numbers.every(isValue) || !isValue(target)) return null;
   if (numbers.includes(target)) return null;
   const dead = new Set();
@@ -332,6 +346,7 @@ export function solveUsingAll(numbers, target) {
           if (!r.ok) continue;
           const rest = values.filter((_, k) => k !== i && k !== j);
           if (r.value === target && rest.length) continue;
+          if (!allowUseUps && isIdentity({ a, op, b })) continue;
           const mid = rest.length ? Math.max(maxMid, r.value) : maxMid;
           if (mid >= bestScore) { any = true; continue; } // can't improve, but the state isn't dead
           steps.push({ a, op, b, result: r.value });

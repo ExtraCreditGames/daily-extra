@@ -14,7 +14,7 @@ import { TYPES, LIVE_TYPES } from '../src/core/config.js';
 import { validateLinksEntry, gridWords } from '../src/links/entry.js';
 import { validateEntry, sortedLetters, anagramMap } from '../src/word/entry.js';
 import { countSolutions, logicalSolve, conflicts } from '../src/logic/sudoku.js';
-import { applyOp, solve, checkRoute } from '../src/numbers/numbers.js';
+import { applyOp, solve, checkRoute, isIdentity, timesOneShortcut } from '../src/numbers/numbers.js';
 import { contentDir } from './content-dir.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -97,6 +97,11 @@ const CHECK = {
       if (!r.ok) e.push('all-numbers answer does not replay');
       else if (!r.usesAll) e.push('all-numbers answer leaves a number unused');
       if (s.reachable && s.shortest >= p.numbers.length - 1) e.push('shortest answer already uses every number, so the goals are the same');
+      // From 2026-12-29, using every number takes a different answer, not the shortest one times 1.
+      if (p.publicationDate >= '2026-12-29') {
+        if (timesOneShortcut(p.numbers, p.target)) e.push('multiplying by 1 is enough to use every number');
+        if (p.useAll.some(isIdentity)) e.push('all-numbers answer has a move that changes nothing');
+      }
     }
     return e;
   },

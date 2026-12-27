@@ -228,7 +228,7 @@ function loadContent() {
     const data = JSON.parse(readFileSync(join(CONTENT, f), 'utf8'));
     assert.equal(data.type, 'numbers', f);
     assert.equal(data.schemaVersion, 1, f);
-    assert.ok([1, 2].includes(data.generatorVersion), f); // v2 from 2026-12-10
+    assert.ok([1, 2, 3].includes(data.generatorVersion), f); // v2 from 2026-12-10, v3 from 2026-12-29
     for (const p of data.puzzles) {
       assert.equal(p.publicationDate.slice(0, 7), f.slice(0, 7), `${p.id} in ${f}`);
       puzzles.push(p);
